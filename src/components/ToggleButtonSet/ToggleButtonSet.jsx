@@ -7,7 +7,7 @@ export default class ToggleButtonSet extends PureComponent {
   }
 
   render() {
-    const { title, options, value, handleClick } = this.props
+    const { options, value, handleClick } = this.props
     const buttonElements = []
 
     options.forEach((option, i) => {
@@ -23,7 +23,6 @@ export default class ToggleButtonSet extends PureComponent {
 
     return (
       <div className="ToggleButtonSet">
-        <div className="title">{title}</div>
         <div>{buttonElements}</div>
       </div>
     )

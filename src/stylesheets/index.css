@@ -1,32 +1,45 @@
-.EffectsZone {
+.startRoom {
   display: flex;
-  gap: 10px;
-  padding: 10px;
-  height: calc(100vh - var(--drums-row-height) - var(--controls-row-height));
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  padding: 20px;
+}
 
-  /* & > .Surface {
-    position: relative;
-    background-color: var(--darkest-grey);
-    border-radius: 30px;
-    overflow: hidden;
+.DrumsRow,
+.ControlsRow {
+  display: flex;
+  height: var(--drums-row-height);
 
-    .thumb {
-      position: absolute;
+  & > section {
+    flex-grow: 1;
+    display: flex;
+    gap: 10px;
+    height: 80px;
+    padding: 10px;
+
+    div {
       width: 60px;
       height: 60px;
       border-radius: 30px;
-      background-color: yellow;
-      cursor: pointer;
-    }
-  } */
+      border: 1px solid yellow;
 
-  &:nth-child(1) {
-    grid-row: 1;
-    grid-column: 1;
+      &.active {
+        background-color: yellow;
+      }
+    }
   }
 
-  &:nth-child(2) {
-    grid-row: 1;
-    grid-column: 2;
+  .KickDrumColumn {
+    /* background-color: red; */
+  }
+
+  .SnareDrumColumn {
+    /* background-color: green; */
+  }
+
+  .HatDrumColumn {
+    /* background-color: blue; */
   }
 }
