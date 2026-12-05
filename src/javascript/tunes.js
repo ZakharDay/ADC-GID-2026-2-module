@@ -1,6 +1,3 @@
-import * as Tone from 'tone'
-import { updateDrumsBusStoreItem, updateDrumsStoreItem } from './store.js'
-
 const mute = false
 
 const drumsBus = {
@@ -292,28 +289,24 @@ const bassLow = {
       modulationType: 'sine',
       phase: 0,
       harmonicity: 0.5
-    },
-    node: null
+    }
   },
   tremolo: {
     wet: 1,
     frequency: 30,
     type: 'square',
     depth: 0.9,
-    spread: 100,
-    node: null
+    spread: 100
   },
   stereoWidener: {
     wet: 0.8,
-    width: 0.9,
-    node: null
+    width: 0.9
   },
   channel: {
     volume: -24,
     pan: 0,
     mute: mute,
-    solo: false,
-    node: null
+    solo: false
   },
   sequence: [
     {
@@ -368,25 +361,21 @@ const bassMid = {
       sustain: 0.9,
       release: 0.7,
       releaseCurve: 'exponential'
-    },
-    node: null
+    }
   },
   stereoWidener: {
     wet: 0.8,
-    width: 0.9,
-    node: null
+    width: 0.9
   },
   jcReverb: {
     wet: 0.4,
-    roomSize: 0.1,
-    node: null
+    roomSize: 0.1
   },
   channel: {
     volume: -8,
     pan: 0,
     mute: mute,
-    solo: false,
-    node: null
+    solo: false
   },
   sequence: [
     {
@@ -483,28 +472,24 @@ const bassHigh = {
       sustain: 0.1,
       release: 0.4,
       releaseCurve: 'linear'
-    },
-    node: null
+    }
   },
   vibrato: {
     wet: 0.6,
     maxDelay: 0.005,
     frequency: 5,
     depth: 0.1,
-    type: 'sine',
-    node: null
+    type: 'sine'
   },
   jcReverb: {
     wet: 0.4,
-    roomSize: 0.1,
-    node: null
+    roomSize: 0.1
   },
   channel: {
     volume: -24,
     pan: 0,
     mute: mute,
-    solo: false,
-    node: null
+    solo: false
   },
   sequence: [
     {
@@ -563,8 +548,7 @@ const highVoice = {
       sustain: 0.1,
       release: 0.9,
       releaseCurve: 'exponential'
-    },
-    node: null
+    }
   },
   autoFilter: {
     wet: 1,
@@ -576,26 +560,22 @@ const highVoice = {
     filter: {
       type: 'lowpass',
       rolloff: -12
-    },
-    node: null
+    }
   },
   pingPongDelay: {
     wet: 0.2,
     delayTime: 0.25,
-    maxDelayTime: 1,
-    node: null
+    maxDelayTime: 1
   },
   jcReverb: {
     wet: 0.4,
-    roomSize: 0.1,
-    node: null
+    roomSize: 0.1
   },
   channel: {
     volume: -20,
     pan: 0,
     mute: mute,
-    solo: false,
-    node: null
+    solo: false
   },
   sequence: {
     part: [
@@ -708,212 +688,22 @@ const highVoice = {
         velocity: 1
       }
     ],
-    loop: '2m',
-    node: null
+    loop: '2m'
   }
 }
 
 const highVoiceNotes = highVoice.sequence.part.map((s) => s.noteName)
 
-// DRUMS
-
-function initDrumsStack() {
-  const drumsBusTremolo = new Tone.Tremolo(drumsBus.tremolo).start()
-  const drumsBusJCReverb = new Tone.JCReverb(drumsBus.jcReverb)
-  const drumsBusChannel = new Tone.Channel(drumsBus.channel).toDestination()
-  drumsBusTremolo.chain(drumsBusJCReverb, drumsBusChannel)
-
-  updateDrumsBusStoreItem('tremolo', drumsBusTremolo)
-  updateDrumsBusStoreItem('jcReverb', drumsBusJCReverb)
-  updateDrumsBusStoreItem('channel', drumsBusChannel)
-
-  const drumsKickSampler = new Tone.Sampler(drumsKick.sampler)
-  const drumsKickChannel = new Tone.Channel(drumsKick.channel)
-
-  const drumsKickSequence = new Tone.Part((time, note) => {
-    drumsKickSampler.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, drumsKick.sequence.parts[0]).start(0)
-
-  drumsKickSequence.loopEnd = drumsKick.sequence.loop
-  drumsKickSequence.loop = true
-  drumsKickSampler.chain(drumsKickChannel, drumsBusTremolo)
-
-  const drumsKickStoreData = {
-    sampler: drumsKickSampler,
-    channel: drumsKickChannel,
-    sequence: drumsKickSequence
-  }
-
-  updateDrumsStoreItem('drumsKick', drumsKickStoreData)
-
-  // drumsSnare.sampler.node = new Tone.Sampler(drumsSnare.sampler)
-  // drumsSnare.channel.node = new Tone.Channel(drumsSnare.channel)
-  // drumsSnare.sampler.node.chain(drumsSnare.channel.node, drumsBus.tremolo.node)
-
-  // drumsHat.sampler.node = new Tone.Sampler(drumsHat.sampler)
-  // drumsHat.channel.node = new Tone.Channel(drumsHat.channel)
-  // drumsHat.sampler.node.chain(drumsHat.channel.node, drumsBus.tremolo.node)
-
-  // drumsSnare.sequence.node = new Tone.Part((time, note) => {
-  //   drumsSnare.sampler.node.triggerAttackRelease(
-  //     note.noteName,
-  //     note.duration,
-  //     time,
-  //     note.velocity
-  //   )
-  // }, drumsSnare.sequence.parts[0]).start(0)
-
-  // drumsSnare.sequence.node.loopEnd = drumsSnare.sequence.loop
-  // drumsSnare.sequence.node.loop = true
-
-  // drumsHat.sequence.node = new Tone.Part((time, note) => {
-  //   drumsHat.sampler.node.triggerAttackRelease(
-  //     note.noteName,
-  //     note.duration,
-  //     time,
-  //     note.velocity
-  //   )
-  // }, drumsHat.sequence.parts[0]).start(0)
-
-  // drumsHat.sequence.node.loopEnd = drumsHat.sequence.loop
-  // drumsHat.sequence.node.loop = true
+const tunes = {
+  drumsBus,
+  drumsKick,
+  drumsSnare,
+  drumsHat,
+  bassLow,
+  bassMid,
+  bassHigh,
+  highVoice,
+  highVoiceNotes
 }
 
-// BASS LOW
-
-function initBassLow() {
-  bassLow.synth.node = new Tone.PolySynth(bassLow.synth)
-  bassLow.tremolo.node = new Tone.Tremolo(bassLow.tremolo).start()
-  bassLow.stereoWidener.node = new Tone.StereoWidener(bassLow.stereoWidener)
-  bassLow.channel.node = new Tone.Channel(bassLow.channel).toDestination()
-
-  bassLow.synth.node.chain(
-    bassLow.tremolo.node,
-    bassLow.stereoWidener.node,
-    bassLow.channel.node
-  )
-
-  const part = new Tone.Part((time, note) => {
-    bassLow.synth.node.triggerAttackRelease(
-      [note.noteName, note.noteName, note.noteName],
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassLow.sequence).start(0)
-
-  part.loopEnd = bassLow.loop
-  part.loop = true
-}
-
-// BASS MID
-
-function initBassMid() {
-  bassMid.synth.node = new Tone.FMSynth(bassMid.synth)
-  bassMid.stereoWidener.node = new Tone.StereoWidener(bassMid.stereoWidener)
-  bassMid.jcReverb.node = new Tone.JCReverb(bassMid.jcReverb)
-  bassMid.channel.node = new Tone.Channel(bassMid.channel).toDestination()
-
-  bassMid.synth.node.chain(
-    bassMid.stereoWidener.node,
-    bassMid.jcReverb.node,
-    bassMid.channel.node
-  )
-
-  const part = new Tone.Part((time, note) => {
-    bassMid.synth.node.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassMid.sequence).start(0)
-
-  part.loopEnd = bassMid.loop
-  part.loop = true
-}
-
-// BASS HIGH
-
-function initBassHigh() {
-  bassHigh.synth.node = new Tone.PolySynth(Tone.FMSynth, bassHigh.synth)
-  bassHigh.vibrato.node = new Tone.Vibrato(bassHigh.vibrato)
-  bassHigh.jcReverb.node = new Tone.JCReverb(bassHigh.jcReverb)
-  bassHigh.channel.node = new Tone.Channel(bassHigh.channel).toDestination()
-
-  bassHigh.synth.node.chain(
-    bassHigh.vibrato.node,
-    bassHigh.jcReverb.node,
-    bassHigh.channel.node
-  )
-
-  const part = new Tone.Part((time, note) => {
-    bassHigh.synth.node.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassHigh.sequence).start(0)
-
-  part.loopEnd = bassHigh.loop
-  part.loop = true
-}
-
-// HIGH VOICE
-
-function initHighVoice() {
-  highVoice.synth.node = new Tone.AMSynth(highVoice.synth)
-  highVoice.autoFilter.node = new Tone.AutoFilter(highVoice.autoFilter).start()
-  highVoice.pingPongDelay.node = new Tone.PingPongDelay(highVoice.pingPongDelay)
-  highVoice.jcReverb.node = new Tone.JCReverb(highVoice.jcReverb)
-  highVoice.channel.node = new Tone.Channel(highVoice.channel).toDestination()
-
-  highVoice.synth.node.chain(
-    highVoice.autoFilter.node,
-    highVoice.pingPongDelay.node,
-    highVoice.jcReverb.node,
-    highVoice.channel.node
-  )
-
-  highVoice.sequence.node = new Tone.Part((time, note) => {
-    highVoice.synth.node.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, highVoice.sequence.part).start(0)
-
-  highVoice.sequence.node.loopEnd = highVoice.sequence.loop
-  highVoice.sequence.node.loop = true
-}
-
-// WEB AUDIO AND TONE STUFF
-
-function initWebAudio() {
-  Tone.start()
-}
-
-function initTransport() {
-  const transport = Tone.getTransport()
-  transport.bpm.value = 112
-  transport.start()
-}
-
-function init() {
-  initWebAudio()
-  initTransport()
-  initDrumsStack()
-  initBassLow()
-  initBassMid()
-  initBassHigh()
-  initHighVoice()
-}
-
-export { drumsKick, drumsSnare, drumsHat, init }
+export { tunes }

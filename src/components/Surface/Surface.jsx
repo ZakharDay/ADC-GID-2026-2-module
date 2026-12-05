@@ -16,15 +16,8 @@ export default class Surface extends PureComponent {
   }
 
   componentDidMount() {
-    console.log(
-      'Surface componentDidMount',
-      getRectWithoutBorder(this.surface.current)
-    )
-
     const surfaceBoudingBox = getRectWithoutBorder(this.surface.current)
     const thumbBoundingBox = getRectWithoutBorder(this.thumb.current)
-
-    console.log('surfaceBoudingBox', surfaceBoudingBox)
 
     this.setState({
       surface: {
@@ -43,14 +36,14 @@ export default class Surface extends PureComponent {
   }
 
   handleSurfaceActive = () => {
-    const { options, handleSurfaceActive } = this.props
-    handleSurfaceActive(options.name)
+    const { handleSurfaceActive } = this.props
+    handleSurfaceActive()
   }
 
   handleSurfaceValueChange = (e) => {
-    const { options, handleSurfaceValueChange } = this.props
-    const { name, active, position } = options
+    const { active, x, y, handleSurfaceValueChange } = this.props
     const { surface, thumb } = this.state
+    let updatedX, updatedY
 
     if (active) {
       const width = surface.width - thumb.width
@@ -65,27 +58,34 @@ export default class Surface extends PureComponent {
       )
 
       if (thumbLeft >= 0 && thumbLeft <= 100) {
-        position[0] = thumbLeft
+        updatedX = thumbLeft
+      } else if (thumbLeft < 0) {
+        updatedX = 0
+      } else if (thumbLeft > 100) {
+        updatedX = 100
       }
 
       if (thumbBottom >= 0 && thumbBottom <= 100) {
-        position[1] = thumbBottom
+        updatedY = thumbBottom
+      } else if (thumbBottom < 0) {
+        updatedY = 0
+      } else if (thumbBottom > 100) {
+        updatedY = 100
       }
 
-      handleSurfaceValueChange(name, position)
+      handleSurfaceValueChange(updatedX, updatedY)
     }
   }
 
   render() {
-    const { options } = this.props
-    const { active, position } = options
+    const { active, x, y } = this.props
     const { surface, thumb } = this.state
 
     const width = surface.width - thumb.width
     const height = surface.height - thumb.height
 
-    const thumbLeft = Math.round((width / 100) * position[0])
-    const thumbBottom = Math.round((height / 100) * position[1])
+    const thumbLeft = Math.round((width / 100) * x)
+    const thumbBottom = Math.round((height / 100) * y)
 
     const classes = classnames({
       Surface: true,

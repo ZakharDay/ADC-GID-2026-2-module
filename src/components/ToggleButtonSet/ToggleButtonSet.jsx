@@ -21,10 +21,6 @@ export default class ToggleButtonSet extends PureComponent {
       )
     })
 
-    return (
-      <div className="ToggleButtonSet">
-        <div>{buttonElements}</div>
-      </div>
-    )
+    return <div className="ToggleButtonSet">{buttonElements}</div>
   }
 }

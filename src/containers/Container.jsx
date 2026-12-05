@@ -1,80 +1,96 @@
 import React, { PureComponent } from 'react'
 
-import { init } from '../javascript/sound.js'
+import { init } from '../javascript/controller.js'
 import { getDrumsStore } from '../javascript/store.js'
 
 import Button from '../components/Button/Button.jsx'
 import ToggleButtonSet from '../components/ToggleButtonSet/ToggleButtonSet.jsx'
-import LoginForm from '../components/LoginForm/LoginForm.jsx'
 import Surface from '../components/Surface/Surface.jsx'
+import ToggleButton from '../components/ToggleButton/ToggleButton.jsx'
 
 export default class Container extends PureComponent {
   constructor(props) {
     super(props)
 
+    const { drums, effects, controls } = props
+
+    const drumsState = []
+    const effectsState = []
+    const controlsState = []
+
+    drums.forEach((drum) => {
+      drumsState.push({
+        sequences: drum.sequences,
+        current: 0
+      })
+    })
+
+    effects.forEach((effect) => {
+      effectsState.push({
+        active: false,
+        x: effect.x,
+        y: effect.y
+      })
+    })
+
+    controls.forEach(() => {
+      controlsState.push({
+        muted: false
+      })
+    })
+
     this.state = {
-      room: 'start'
+      room: 'start',
+      drums: drumsState,
+      effects: effectsState,
+      controls: controlsState
     }
   }
 
   componentDidMount() {
-    const { drumsKick } = this.props
-    const drums = [drumsKick]
-
-    drums.forEach((drum) => {
-      this.setState({
-        [`${drum.name}`]: 0
-      })
+    document.body.addEventListener('mouseup', () => {
+      this.handleSurfacesInactive()
     })
-
-    //   document.body.addEventListener('mouseup', () => {
-    //     this.handleSurfacesInactive()
-    //   })
   }
 
-  // handleSurfaceActive = (name) => {
-  //   const effects = structuredClone(this.state.effects)
+  handleSurfaceActive = (index) => {
+    const effects = structuredClone(this.state.effects)
 
-  //   effects.forEach((effect) => {
-  //     if (effect.name == name) {
-  //       effect.active = true
-  //     }
-  //   })
+    effects.forEach((effect, i) => {
+      if (i == index) {
+        effect.active = true
+      }
+    })
 
-  //   this.setState({
-  //     effects
-  //   })
-  // }
+    this.setState({ effects })
+  }
 
-  // handleSurfacesInactive = () => {
-  //   const effects = structuredClone(this.state.effects)
+  handleSurfacesInactive = () => {
+    const effects = structuredClone(this.state.effects)
 
-  //   effects.forEach((effect) => {
-  //     effect.active = false
-  //   })
+    effects.forEach((effect) => {
+      effect.active = false
+    })
 
-  //   this.setState({
-  //     effects
-  //   })
-  // }
+    this.setState({ effects })
+  }
 
-  // handleSurfaceValueChange = (name, position) => {
-  //   const effects = structuredClone(this.state.effects)
+  handleSurfaceValueChange = (index, x, y) => {
+    const { update } = this.props.effects[index]
+    const effects = structuredClone(this.state.effects)
 
-  //   effects.forEach((effect) => {
-  //     if (effect.name == name) {
-  //       effect.position = position
-  //     }
-  //   })
+    effects.forEach((effect, i) => {
+      if (i == index) {
+        effect.x = x
+        effect.y = y
+      }
+    })
 
-  //   this.setState({
-  //     effects
-  //   })
-  // }
+    this.setState({ effects })
+    update(x, y)
+  }
 
   handleStartClick = () => {
-    console.log('START')
-
     this.setState({
       room: 'synth'
     })
@@ -82,18 +98,23 @@ export default class Container extends PureComponent {
     init()
   }
 
-  handleDrumChange = (property, value) => {
-    this.setState({
-      [`${property}`]: value
-    })
+  handleDrumChange = (index, sequence) => {
+    const { update } = this.props.drums[index]
+    const { sequences } = this.state.drums[index]
+    const drums = structuredClone(this.state.drums)
+    drums[index].current = sequence
 
-    const node = getDrumsStore()[property]
+    this.setState({ drums })
+    update(sequences, sequence)
+  }
 
-    node.clear()
+  handleChannelToggleMute = (index) => {
+    const { toggleMute } = this.props.controls[index]
+    const controls = structuredClone(this.state.controls)
+    controls[index].muted = !controls[index].muted
 
-    this.props[property].sequence.parts[value].forEach((note) => {
-      node.add(note)
-    })
+    this.setState({ controls })
+    toggleMute(index)
   }
 
   renderStartRoom = () => {
@@ -104,31 +125,84 @@ export default class Container extends PureComponent {
     )
   }
 
-  renderSynthRoom = () => {
-    const { drumsKick, drumsSnare, drumsHat } = this.props
-    const drums = [drumsKick, drumsSnare, drumsHat]
+  renderDrumsRow = () => {
+    const { drums } = this.state
     const elements = []
 
-    drums.forEach((drum) => {
+    drums.forEach((drum, index) => {
       const options = []
 
-      drum.sequence.parts.forEach((part, index) => {
+      drum.sequences.forEach((s, index) => {
         options.push(index)
       })
 
       elements.push(
         <ToggleButtonSet
-          property={drum.name}
-          value={this.state[drum.name]}
+          value={drum.current}
           options={options}
-          handleClick={(value) => this.handleDrumChange(drum.name, value)}
+          handleClick={(sequence) => {
+            this.handleDrumChange(index, sequence)
+          }}
+          key={`drum_${index}`}
         />
       )
     })
 
+    return elements
+  }
+
+  renderEffectsZone = () => {
+    const { effects } = this.state
+    const elements = []
+
+    effects.forEach((effect, index) => {
+      const { active, x, y } = effect
+
+      elements.push(
+        <Surface
+          active={active}
+          x={x}
+          y={y}
+          handleSurfaceActive={() => {
+            this.handleSurfaceActive(index)
+          }}
+          handleSurfaceValueChange={(x, y) => {
+            this.handleSurfaceValueChange(index, x, y)
+          }}
+          key={`effect_${index}`}
+        />
+      )
+    })
+
+    return elements
+  }
+
+  renderControlsRow = () => {
+    const { controls } = this.state
+    const elements = []
+
+    controls.forEach((control, index) => {
+      elements.push(
+        <section key={`channel_${index}`}>
+          <ToggleButton
+            active={!control.muted}
+            handleClick={() => {
+              this.handleChannelToggleMute(index)
+            }}
+          />
+        </section>
+      )
+    })
+
+    return <section className="ControlsRow">{elements}</section>
+  }
+
+  renderSynthRoom = () => {
     return (
       <div className="synthRoom">
-        <section className="DrumsRow"></section>
+        <section className="DrumsRow">{this.renderDrumsRow()}</section>
+        <section className="EffectsZone">{this.renderEffectsZone()}</section>
+        <section className="ControlsRow">{this.renderControlsRow()}</section>
       </div>
     )
   }
