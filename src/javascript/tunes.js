@@ -53,47 +53,14 @@ const drumsKick = {
   },
   sequence: {
     parts: [
-      // [0] Оригинальный
       [
-        { time: '0:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
-        { time: '0:1:2', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '0:2:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '1:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
-        { time: '1:2:2', noteName: 'C2', duration: '2n', velocity: 1 }
-      ],
-      // [1] Вариант: Плотный «four-on-the-floor» с двойными ударами для кача
-      [
-        { time: '0:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '0:1:0', noteName: 'C2', duration: '8n', velocity: 0.9 },
-        { time: '0:2:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '0:3:0', noteName: 'C2', duration: '8n', velocity: 0.8 },
-        { time: '0:3:2', noteName: 'C2', duration: '16n', velocity: 0.6 }, // быстрый подбивочный удар
-        { time: '1:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '1:1:0', noteName: 'C2', duration: '8n', velocity: 0.9 },
-        { time: '1:2:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '1:2:3', noteName: 'C2', duration: '16n', velocity: 0.7 }, // синкопа перед последней долей
-        { time: '1:3:0', noteName: 'C2', duration: '8n', velocity: 0.9 }
-      ],
-      // [2] Вариант: Ломаный синкопированный хип-хоп / гэридж грув
-      [
-        { time: '0:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '0:0:3', noteName: 'C2', duration: '16n', velocity: 0.6 }, // легкий «призрачный» удар
-        { time: '0:2:1', noteName: 'C2', duration: '8n', velocity: 0.95 }, // смещение с сильной доли
-        { time: '1:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '1:1:2', noteName: 'C2', duration: '8n', velocity: 0.85 },
-        { time: '1:2:2', noteName: 'C2', duration: '8n', velocity: 0.9 }
-      ],
-      // [3] Вариант: Дрилл / Трэп сбивка с акцентом на вторую половину квадрата
-      [
-        { time: '0:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '0:2:2', noteName: 'C2', duration: '8n', velocity: 0.9 },
-        { time: '1:0:0', noteName: 'C2', duration: '8n', velocity: 1 },
-        { time: '1:1:3', noteName: 'C2', duration: '16n', velocity: 0.7 },
-        { time: '1:2:0', noteName: 'C2', duration: '8n', velocity: 0.95 },
-        { time: '1:3:1', noteName: 'C2', duration: '16n', velocity: 0.8 }
+        { time: '0:0:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:1:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:2:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:3:0', noteName: 'C2', duration: '4n', velocity: 1 }
       ]
     ],
-    loop: '2m'
+    loop: '1m'
   }
 }
 
@@ -117,44 +84,12 @@ const drumsSnare = {
   },
   sequence: {
     parts: [
-      // [0] Оригинальный
       [
         { time: '0:1:0', noteName: 'D2', duration: '2n', velocity: 1 },
         { time: '0:3:0', noteName: 'D2', duration: '2n', velocity: 1 },
         { time: '0:3:3', noteName: 'D2', duration: '2n', velocity: 1 },
         { time: '1:1:0', noteName: 'D2', duration: '2n', velocity: 1 },
         { time: '1:3:0', noteName: 'D2', duration: '2n', velocity: 1 }
-      ],
-      // [1] Вариант: Классический бэкбит с тихими Ghost Notes (призрачными нотами)
-      [
-        { time: '0:1:0', noteName: 'D2', duration: '8n', velocity: 1 }, // Основной сильный удар
-        { time: '0:2:2', noteName: 'D2', duration: '16n', velocity: 0.3 }, // Ghost note для текстуры
-        { time: '0:3:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:3:3', noteName: 'D2', duration: '16n', velocity: 0.4 }, // Ghost note
-        { time: '1:1:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:2:1', noteName: 'D2', duration: '16n', velocity: 0.3 },
-        { time: '1:3:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:3:2', noteName: 'D2', duration: '16n', velocity: 0.5 } // Заполнение в конце
-      ],
-      // [2] Вариант: Нелинейный сдвоенный снейр (Reggaeton / UK Garage вайб)
-      [
-        { time: '0:1:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:2:3', noteName: 'D2', duration: '8n', velocity: 0.9 }, // Синкопированный снейр
-        { time: '0:3:2', noteName: 'D2', duration: '8n', velocity: 0.7 },
-        { time: '1:1:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:2:3', noteName: 'D2', duration: '8n', velocity: 0.95 },
-        { time: '1:3:3', noteName: 'D2', duration: '16n', velocity: 0.6 }
-      ],
-      // [3] Вариант: Сбивка в конце фразы (Милитари/Драм-н-бейс элемент)
-      [
-        { time: '0:1:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:3:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:1:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        // Быстрая пробежка 16-ми нотами на последней доле:
-        { time: '1:3:0', noteName: 'D2', duration: '16n', velocity: 0.9 },
-        { time: '1:3:1', noteName: 'D2', duration: '16n', velocity: 0.7 },
-        { time: '1:3:2', noteName: 'D2', duration: '16n', velocity: 0.8 },
-        { time: '1:3:3', noteName: 'D2', duration: '16n', velocity: 1 }
       ]
     ],
     loop: '2m',
@@ -185,87 +120,26 @@ const drumsHat = {
   },
   sequence: {
     parts: [
-      // [0] Оригинальный (Прямые 8-е ноты)
       [
-        { time: '0:0:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:0:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:1:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:1:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:2:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:2:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:3:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '0:3:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:0:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:0:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:1:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:1:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:2:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:2:2', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:3:0', noteName: 'D2', duration: '2n', velocity: 1 },
-        { time: '1:3:2', noteName: 'D2', duration: '2n', velocity: 1 }
-      ],
-      // [1] Вариант: Грувовый хэт с динамическими волнами (акцент на сильную долю, слабая тише)
-      [
-        { time: '0:0:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:0:2', noteName: 'D2', duration: '8n', velocity: 0.4 },
-        { time: '0:1:0', noteName: 'D2', duration: '8n', velocity: 0.8 },
-        { time: '0:1:2', noteName: 'D2', duration: '8n', velocity: 0.5 },
-        { time: '0:2:0', noteName: 'D2', duration: '8n', velocity: 0.95 },
-        { time: '0:2:2', noteName: 'D2', duration: '8n', velocity: 0.4 },
-        { time: '0:3:0', noteName: 'D2', duration: '8n', velocity: 0.85 },
-        { time: '0:3:2', noteName: 'D2', duration: '8n', velocity: 0.6 },
-        { time: '1:0:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:0:2', noteName: 'D2', duration: '8n', velocity: 0.4 },
-        { time: '1:1:0', noteName: 'D2', duration: '8n', velocity: 0.8 },
-        { time: '1:1:2', noteName: 'D2', duration: '8n', velocity: 0.5 },
-        { time: '1:2:0', noteName: 'D2', duration: '8n', velocity: 0.95 },
-        { time: '1:2:2', noteName: 'D2', duration: '8n', velocity: 0.4 },
-        { time: '1:3:0', noteName: 'D2', duration: '8n', velocity: 0.85 },
-        { time: '1:3:2', noteName: 'D2', duration: '8n', velocity: 0.6 }
-      ],
-      // [2] Вариант: Трэп-роллы (Быстрые перебежки 16-ми и триолями)
-      [
-        { time: '0:0:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:0:2', noteName: 'D2', duration: '8n', velocity: 0.6 },
-        // Перебежка 16-ми:
-        { time: '0:1:0', noteName: 'D2', duration: '16n', velocity: 0.9 },
-        { time: '0:1:1', noteName: 'D2', duration: '16n', velocity: 0.7 },
-        { time: '0:1:2', noteName: 'D2', duration: '16n', velocity: 0.8 },
-        { time: '0:1:3', noteName: 'D2', duration: '16n', velocity: 0.6 },
-
-        { time: '0:2:0', noteName: 'D2', duration: '8n', velocity: 0.95 },
-        { time: '0:2:2', noteName: 'D2', duration: '8n', velocity: 0.6 },
-        { time: '0:3:0', noteName: 'D2', duration: '8n', velocity: 0.9 },
-        { time: '0:3:2', noteName: 'D2', duration: '8n', velocity: 0.7 },
-
-        { time: '1:0:0', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:0:2', noteName: 'D2', duration: '8n', velocity: 0.5 },
-        { time: '1:1:0', noteName: 'D2', duration: '8n', velocity: 0.9 },
-        { time: '1:1:2', noteName: 'D2', duration: '8n', velocity: 0.6 },
-        { time: '1:2:0', noteName: 'D2', duration: '8n', velocity: 0.95 },
-
-        // Финальный ролл в конце такта:
-        { time: '1:3:0', noteName: 'D2', duration: '16n', velocity: 0.9 },
-        { time: '1:3:1', noteName: 'D2', duration: '16n', velocity: 0.8 },
-        { time: '1:3:2', noteName: 'D2', duration: '16n', velocity: 0.7 },
-        { time: '1:3:3', noteName: 'D2', duration: '16n', velocity: 0.5 }
-      ],
-      // [3] Вариант: Офф-бит (Off-beat) / Синкопированный «пляшущий» хэт
-      [
-        { time: '0:0:2', noteName: 'D2', duration: '8n', velocity: 0.9 }, // Только на слабые доли
-        { time: '0:1:2', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '0:2:2', noteName: 'D2', duration: '8n', velocity: 0.9 },
-        { time: '0:3:1', noteName: 'D2', duration: '16n', velocity: 0.6 },
-        { time: '0:3:2', noteName: 'D2', duration: '8n', velocity: 1 },
-
-        { time: '1:0:2', noteName: 'D2', duration: '8n', velocity: 0.9 },
-        { time: '1:1:2', noteName: 'D2', duration: '8n', velocity: 1 },
-        { time: '1:2:2', noteName: 'D2', duration: '8n', velocity: 0.9 },
-        { time: '1:3:1', noteName: 'D2', duration: '16n', velocity: 0.7 },
-        { time: '1:3:2', noteName: 'D2', duration: '8n', velocity: 1 }
+        { time: '0:0:0', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:0:1', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:0:2', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:0:3', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:1:0', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:1:1', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:1:2', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:1:3', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:2:0', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:2:1', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:2:2', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:2:3', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:3:0', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:3:1', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:3:2', noteName: 'D2', duration: '4n', velocity: 1 },
+        { time: '0:3:3', noteName: 'D2', duration: '4n', velocity: 1 }
       ]
     ],
-    loop: '2m',
+    loop: '1m',
     node: null
   }
 }
@@ -303,26 +177,31 @@ const bassLow = {
     width: 0.9
   },
   channel: {
-    volume: -24,
+    // volume: -18,
+    volume: -80,
     pan: 0,
     mute: mute,
     solo: false
   },
-  sequence: [
-    {
-      time: '0:0:0',
-      noteName: 'C2',
-      duration: '1m',
-      velocity: 1
-    },
-    {
-      time: '1:0:0',
-      noteName: 'F2',
-      duration: '1m',
-      velocity: 1
-    }
-  ],
-  loop: '2m'
+  sequence: {
+    parts: [
+      [
+        {
+          time: '0:0:0',
+          noteName: 'C2',
+          duration: '2n',
+          velocity: 1
+        },
+        {
+          time: '0:2:0',
+          noteName: 'F2',
+          duration: '2n',
+          velocity: 1
+        }
+      ]
+    ]
+  },
+  loop: '1m'
 }
 
 const bassMid = {
@@ -383,54 +262,6 @@ const bassMid = {
       noteName: 'D2',
       duration: '4n',
       velocity: 1
-    },
-    {
-      time: '1:3:0',
-      noteName: 'F2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '1:3:2',
-      noteName: 'G2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '3:2:2',
-      noteName: 'C3',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '3:3:2',
-      noteName: 'A2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '6:2:2',
-      noteName: 'F2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '6:3:0',
-      noteName: 'A2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '6:3:2',
-      noteName: 'F2',
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '7:0:0',
-      noteName: 'G2',
-      duration: '4n',
-      velocity: 1
     }
   ],
   loop: '8m'
@@ -486,32 +317,43 @@ const bassHigh = {
     roomSize: 0.1
   },
   channel: {
-    volume: -24,
+    // volume: -24,
+    volume: -84,
     pan: 0,
     mute: mute,
     solo: false
   },
-  sequence: [
-    {
-      time: '0:0:0',
-      noteName: ['C4', 'E4', 'A4'],
-      duration: '2n',
-      velocity: 1
-    },
-    {
-      time: '3:0:0',
-      noteName: ['E4', 'G4'],
-      duration: '4n',
-      velocity: 1
-    },
-    {
-      time: '4:0:0',
-      noteName: ['C4', 'E4', 'A4'],
-      duration: '2n',
-      velocity: 1
-    }
-  ],
-  loop: '8m'
+  sequence: {
+    parts: [
+      [
+        {
+          time: '0:0:0',
+          noteName: ['C4', 'E4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '1:0:0',
+          noteName: ['C4', 'E4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '2:0:0',
+          noteName: ['C4', 'E4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '3:0:0',
+          noteName: ['C4', 'E4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        }
+      ]
+    ]
+  },
+  loop: '4m'
 }
 
 const highVoice = {
@@ -581,108 +423,6 @@ const highVoice = {
     part: [
       {
         time: '0:0:0',
-        noteName: 'A6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:0:1',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:0:2',
-        noteName: 'C6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:0:3',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:1:0',
-        noteName: 'A6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:1:2',
-        noteName: 'C6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:1:3',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:2:1',
-        noteName: 'C6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:2:3',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '0:3:2',
-        noteName: 'A6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:0:0',
-        noteName: 'A#5',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:0:1',
-        noteName: 'C6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:0:3',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:1:1',
-        noteName: 'A6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:1:3',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:2:3',
-        noteName: 'C6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:3:1',
-        noteName: 'F6',
-        duration: '16n',
-        velocity: 1
-      },
-      {
-        time: '1:3:3',
         noteName: 'A6',
         duration: '16n',
         velocity: 1

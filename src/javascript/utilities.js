@@ -40,4 +40,8 @@ function shuffle(array) {
   return array
 }
 
-export { getRectWithoutBorder, shuffle }
+function easeInCirc(x) {
+  return 1 - Math.sqrt(1 - x ** 2)
+}
+
+export { getRectWithoutBorder, shuffle, easeInCirc }

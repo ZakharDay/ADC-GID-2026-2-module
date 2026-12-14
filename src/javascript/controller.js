@@ -3,14 +3,17 @@ import * as Tone from 'tone'
 import { tunes } from './tunes.js'
 
 import {
-  getDrumsStoreItem,
+  getInstrumentsStoreItem,
+  updateInstrumentsStoreItem,
+  //
   getEffectsStoreItem,
   getChannelsStoreItem,
   updateDrumsBusStoreItem,
-  updateDrumsStoreItem,
   updateEffectsStoreItem,
   updateChannelsStoreItem
 } from './store.js'
+
+let transport
 
 // DRUMS
 
@@ -32,70 +35,46 @@ function initDrumsStack() {
 
   const drumsKickSampler = new Tone.Sampler(drumsKick.sampler)
   const drumsKickChannel = new Tone.Channel(drumsKick.channel)
+  drumsKickSampler.chain(drumsKickChannel, drumsBusTremolo)
 
   const drumsKickSequence = new Tone.Part((time, note) => {
-    drumsKickSampler.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, drumsKick.sequence.parts[0]).start(0)
+    const { noteName, duration, velocity } = note
+    drumsKickSampler.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
   drumsKickSequence.loopEnd = drumsKick.sequence.loop
   drumsKickSequence.loop = true
-  drumsKickSampler.chain(drumsKickChannel, drumsBusTremolo)
-
-  updateDrumsStoreItem('drumsKickSequence', drumsKickSequence)
+  updateInstrumentsStoreItem('drumsKickSequence', drumsKickSequence)
 
   // SNARE
 
   const drumsSnareSampler = new Tone.Sampler(drumsSnare.sampler)
   const drumsSnareChannel = new Tone.Channel(drumsSnare.channel)
+  drumsSnareSampler.chain(drumsSnareChannel, drumsBusTremolo)
 
   const drumsSnareSequence = new Tone.Part((time, note) => {
-    drumsSnareSampler.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, drumsSnare.sequence.parts[0]).start(0)
+    const { noteName, duration, velocity } = note
+    drumsSnareSampler.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
   drumsSnareSequence.loopEnd = drumsSnare.sequence.loop
   drumsSnareSequence.loop = true
-  drumsSnareSampler.chain(drumsSnareChannel, drumsBusTremolo)
-
-  updateDrumsStoreItem('drumsSnareSequence', drumsSnareSequence)
+  updateInstrumentsStoreItem('drumsSnareSequence', drumsSnareSequence)
 
   // HAT
 
   const drumsHatSampler = new Tone.Sampler(drumsHat.sampler)
   const drumsHatChannel = new Tone.Channel(drumsHat.channel)
+  drumsHatSampler.chain(drumsHatChannel, drumsBusTremolo)
 
   const drumsHatSequence = new Tone.Part((time, note) => {
-    drumsHatSampler.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, drumsHat.sequence.parts[0]).start(0)
+    const { noteName, duration, velocity } = note
+    drumsHatSampler.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
   drumsHatSequence.loopEnd = drumsHat.sequence.loop
   drumsHatSequence.loop = true
-  drumsHatSampler.chain(drumsHatChannel, drumsBusTremolo)
-
-  updateDrumsStoreItem('drumsHatSequence', drumsHatSequence)
-}
-
-function updateDrumSequence(name, sequences, sequence) {
-  const node = getDrumsStoreItem(name)
-  node.clear()
-
-  sequences[sequence].forEach((note) => {
-    node.add(note)
-  })
+  updateInstrumentsStoreItem('drumsHatSequence', drumsHatSequence)
 }
 
 // BASS LOW
@@ -107,23 +86,19 @@ function initBassLow() {
   const bassLowStereoWidener = new Tone.StereoWidener(bassLow.stereoWidener)
   const bassLowChannel = new Tone.Channel(bassLow.channel).toDestination()
   bassLowSynth.chain(bassLowTremolo, bassLowStereoWidener, bassLowChannel)
-
-  const part = new Tone.Part((time, note) => {
-    bassLowSynth.triggerAttackRelease(
-      [note.noteName, note.noteName, note.noteName],
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassLow.sequence).start(0)
-
-  part.loopEnd = bassLow.loop
-  part.loop = true
-
   updateEffectsStoreItem('bassLowSynth', bassLowSynth)
   updateEffectsStoreItem('bassLowTremolo', bassLowTremolo)
   updateEffectsStoreItem('bassLowStereoWidener', bassLowStereoWidener)
   updateChannelsStoreItem('bassLowChannel', bassLowChannel)
+
+  const bassLowSynthSequence = new Tone.Part((time, note) => {
+    const { noteName, duration, velocity } = note
+    bassLowSynth.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
+
+  bassLowSynthSequence.loopEnd = bassLow.loop
+  bassLowSynthSequence.loop = true
+  updateInstrumentsStoreItem('bassLowSynthSequence', bassLowSynthSequence)
 }
 
 // BASS MID
@@ -137,13 +112,9 @@ function initBassMid() {
   bassMidSynth.chain(bassMidStereoWidener, bassMidJCReverb, bassMidChannel)
 
   const part = new Tone.Part((time, note) => {
-    bassMidSynth.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassMid.sequence).start(0)
+    const { noteName, duration, velocity } = note
+    bassMidSynth.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
   part.loopEnd = bassMid.loop
   part.loop = true
@@ -164,17 +135,14 @@ function initBassHigh() {
   const bassHighChannel = new Tone.Channel(bassHigh.channel).toDestination()
   bassHighSynth.chain(bassHighVibrato, bassHighJCReverb, bassHighChannel)
 
-  const part = new Tone.Part((time, note) => {
-    bassHighSynth.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, bassHigh.sequence).start(0)
+  const bassHighSynthSequence = new Tone.Part((time, note) => {
+    const { noteName, duration, velocity } = note
+    bassHighSynth.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
-  part.loopEnd = bassHigh.loop
-  part.loop = true
+  bassHighSynthSequence.loopEnd = bassHigh.loop
+  bassHighSynthSequence.loop = true
+  updateInstrumentsStoreItem('bassHighSynthSequence', bassHighSynthSequence)
 
   updateEffectsStoreItem('bassHighSynth', bassHighSynth)
   updateEffectsStoreItem('bassHighVibrato', bassHighVibrato)
@@ -200,13 +168,9 @@ function initHighVoice() {
   )
 
   highVoice.sequence.node = new Tone.Part((time, note) => {
-    highVoiceSynth.triggerAttackRelease(
-      note.noteName,
-      note.duration,
-      time,
-      note.velocity
-    )
-  }, highVoice.sequence.part).start(0)
+    const { noteName, duration, velocity } = note
+    highVoiceSynth.triggerAttackRelease(noteName, duration, time, velocity)
+  }, []).start(0)
 
   highVoice.sequence.node.loopEnd = highVoice.sequence.loop
   highVoice.sequence.node.loop = true
@@ -215,6 +179,15 @@ function initHighVoice() {
   updateEffectsStoreItem('highVoiceJCReverb', highVoiceJCReverb)
   updateEffectsStoreItem('highVoicePingPongDelay', highVoicePingPongDelay)
   updateChannelsStoreItem('highVoiceChannel', highVoiceChannel)
+}
+
+function updateInstrumentSequence(name, sequences, sequence) {
+  const node = getInstrumentsStoreItem(name)
+  node.clear()
+
+  sequences[sequence].forEach((note) => {
+    node.add(note)
+  })
 }
 
 function updateEffectParam(name, type, paramGroup, param, value) {
@@ -237,6 +210,11 @@ function updateEffectParam(name, type, paramGroup, param, value) {
   }
 }
 
+function updateChannelParam(name, param, value) {
+  const node = getChannelsStoreItem(name)
+  node[param].value = value
+}
+
 function toggleMuteChannel(name) {
   const node = getChannelsStoreItem(name)
   node.mute = !node.mute
@@ -249,9 +227,108 @@ function initWebAudio() {
 }
 
 function initTransport() {
-  const transport = Tone.getTransport()
+  transport = Tone.getTransport()
   transport.bpm.value = 112
+  transport.scheduleRepeat(nextMeasure, '16n')
   transport.start()
+}
+
+function initKeyboard() {
+  document.addEventListener('keydown', handleKeydown)
+}
+
+function handleKeydown(e) {
+  console.log(e.key, e.code, e.keyCode)
+
+  switch (e.key) {
+    case 'q':
+      fadeInBassHighSynth()
+      break
+  }
+}
+
+function fadeInBassHighSynth() {
+  const currentSecond = Math.floor(transport.seconds)
+  const endSecond = currentSecond + 10
+
+  const interval = setInterval(() => {
+    if (transport.seconds > endSecond) {
+      clearInterval(interval)
+    }
+
+    const currentParam = Math.floor(transport.seconds) - currentSecond
+    const volume = currentParam * 6
+
+    updateChannelParam(
+      'bassHighChannel',
+      'volume',
+      tunes.bassLow.channel.volume + volume
+    )
+  }, 100)
+}
+
+function nextMeasure(time) {
+  const bars = transport.position.split(':')[0]
+  const quarters = transport.position.split(':')[1]
+  const sixteenths = transport.position.split(':')[2][0]
+
+  // console.log(bars, quarters, sixteenths, Math.floor(transport.seconds))
+
+  // if (bars == 4 && quarters == 0 && sixteenths == 0) {
+  //   console.log('YO')
+  // } else if (bars == 8 && quarters == 0 && sixteenths == 0) {
+  //   console.log('YO YO')
+  // }
+
+  if (transport.seconds < 32) {
+    const volume = Math.floor(transport.seconds) * 2
+
+    updateChannelParam(
+      'bassLowChannel',
+      'volume',
+      tunes.bassLow.channel.volume + volume
+    )
+
+    // console.log(tunes.bassLow.channel.volume + volume)
+  }
+
+  if (quarters == '0' && sixteenths == '0') {
+    switch (bars) {
+      case '0':
+        // updateInstrumentSequence(
+        //   'drumsKickSequence',
+        //   tunes.drumsKick.sequence.parts,
+        //   0
+        // )
+
+        updateInstrumentSequence(
+          'bassLowSynthSequence',
+          tunes.bassLow.sequence.parts,
+          0
+        )
+
+        updateInstrumentSequence(
+          'bassHighSynthSequence',
+          tunes.bassHigh.sequence.parts,
+          0
+        )
+
+        break
+
+      case '4':
+        // updateInstrumentSequence(
+        //   'drumsHatSequence',
+        //   tunes.drumsHat.sequence.parts,
+        //   0
+        // )
+
+        break
+
+      case '8':
+        console.log('YO YO')
+        break
+    }
+  }
 }
 
 function init() {
@@ -263,9 +340,11 @@ function init() {
   initBassHigh()
   initHighVoice()
 
+  initKeyboard()
+
   setTimeout(() => {
     initTransport()
   }, 1000)
 }
 
-export { init, updateDrumSequence, updateEffectParam, toggleMuteChannel }
+export { init, updateInstrumentSequence, updateEffectParam, toggleMuteChannel }
