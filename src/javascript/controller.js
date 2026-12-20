@@ -267,7 +267,7 @@ function fadeInBassHighSynth() {
   }, 100)
 }
 
-function nextMeasure(time) {
+function nextMeasure() {
   const bars = transport.position.split(':')[0]
   const quarters = transport.position.split(':')[1]
   const sixteenths = transport.position.split(':')[2][0]
