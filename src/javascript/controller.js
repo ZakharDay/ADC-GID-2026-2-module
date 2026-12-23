@@ -305,14 +305,22 @@ function updateFades(bar, time) {
   updateChannelParam(
     'bassLowChannel',
     'volume',
-    mix(bassLow.fade.from, bassLow.channel.volume, bassLowProgress),
+    mix(
+      bassLow.fade.from,
+      bassLow.channel.volume,
+      bassLow.fade.easing(bassLowProgress)
+    ),
     time
   )
 
   updateChannelParam(
     'bassHighChannel',
     'volume',
-    mix(bassHigh.fade.from, bassHigh.channel.volume, bassHighProgress),
+    mix(
+      bassHigh.fade.from,
+      bassHigh.channel.volume,
+      bassHigh.fade.easing(bassHighProgress)
+    ),
     time
   )
 }

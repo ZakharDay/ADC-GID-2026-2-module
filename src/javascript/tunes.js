@@ -1,3 +1,5 @@
+import { linear, easeInCirc, easeOutCirc } from './utilities.js'
+
 const mute = false
 
 // Общий выход: громкость всего микса (дБ) и потолок, выше которого
@@ -201,10 +203,12 @@ const bassLow = {
     mute: mute,
     solo: false
   },
-  // Откуда (дБ) и за сколько тактов громкость приходит к channel.volume
+  // Откуда (дБ), за сколько тактов и с каким характером громкость
+  // приходит к channel.volume
   fade: {
     from: -40,
-    length: 16
+    length: 16,
+    easing: linear
   },
   sequence: {
     parts: [
@@ -347,7 +351,9 @@ const bassHigh = {
   },
   fade: {
     from: -60,
-    length: 4
+    length: 4,
+    // Сравнить на слух: linear, easeInCirc, easeOutCirc
+    easing: easeOutCirc
   },
   sequence: {
     parts: [

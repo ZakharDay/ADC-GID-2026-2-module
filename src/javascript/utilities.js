@@ -54,8 +54,28 @@ function mix(from, to, progress) {
 
 // ИЗИНГ: путь от 0 до 1 → тот же путь с другим характером
 
+function linear(x) {
+  return x
+}
+
+// Долго раскачивается, резко приходит
 function easeInCirc(x) {
   return 1 - Math.sqrt(1 - x ** 2)
 }
 
-export { getRectWithoutBorder, shuffle, once, mix, easeInCirc }
+// Резко стартует, мягко приходит
+function easeOutCirc(x) {
+  return Math.sqrt(1 - (x - 1) ** 2)
+}
+
+export {
+  getRectWithoutBorder,
+  shuffle,
+  //
+  once,
+  mix,
+  //
+  linear,
+  easeInCirc,
+  easeOutCirc
+}
