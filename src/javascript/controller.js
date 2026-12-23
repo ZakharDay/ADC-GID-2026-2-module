@@ -1,6 +1,7 @@
 import * as Tone from 'tone'
 
 import { tunes } from './tunes.js'
+import { once, mix } from './utilities.js'
 
 import {
   getInstrumentsStoreItem,
@@ -14,6 +15,9 @@ import {
 } from './store.js'
 
 let transport
+
+// Такт, в котором нажали Q. Пока не нажали — null
+let bassHighFadeStart = null
 
 // MASTER
 
@@ -96,7 +100,10 @@ function initBassLow() {
   const bassLowFilter = new Tone.Filter(bassLow.filter)
   const bassLowTremolo = new Tone.Tremolo(bassLow.tremolo).start()
   const bassLowStereoWidener = new Tone.StereoWidener(bassLow.stereoWidener)
-  const bassLowChannel = new Tone.Channel(bassLow.channel).toDestination()
+  const bassLowChannel = new Tone.Channel({
+    ...bassLow.channel,
+    volume: bassLow.fade.from
+  }).toDestination()
 
   bassLowSynth.chain(
     bassLowDistortion,
@@ -152,7 +159,10 @@ function initBassHigh() {
   const bassHighSynth = new Tone.PolySynth(Tone.FMSynth, bassHigh.synth)
   const bassHighVibrato = new Tone.Vibrato(bassHigh.vibrato)
   const bassHighJCReverb = new Tone.JCReverb(bassHigh.jcReverb)
-  const bassHighChannel = new Tone.Channel(bassHigh.channel).toDestination()
+  const bassHighChannel = new Tone.Channel({
+    ...bassHigh.channel,
+    volume: bassHigh.fade.from
+  }).toDestination()
   bassHighSynth.chain(bassHighVibrato, bassHighJCReverb, bassHighChannel)
 
   const bassHighSynthSequence = new Tone.Part((time, note) => {
@@ -230,9 +240,14 @@ function updateEffectParam(name, type, paramGroup, param, value) {
   }
 }
 
-function updateChannelParam(name, param, value) {
+// Плавно ведёт параметр к значению за одну шестнадцатую — до следующего тика
+function updateChannelParam(name, param, value, time) {
   const node = getChannelsStoreItem(name)
-  node[param].value = value
+
+  // Tone выключает канал через громкость, поэтому выключенный не трогаем
+  if (node.mute) return
+
+  node[param].rampTo(value, '16n', time)
 }
 
 function toggleMuteChannel(name) {
@@ -244,10 +259,15 @@ function toggleMuteChannel(name) {
 
 function initWebAudio() {
   Tone.start()
+  transport = Tone.getTransport()
+}
+
+// Такт в момент time, дробное число: 2.5 — середина третьего такта
+function barAt(time) {
+  return Math.round(transport.getTicksAtTime(time)) / (transport.PPQ * 4)
 }
 
 function initTransport() {
-  transport = Tone.getTransport()
   transport.bpm.value = 112
   transport.scheduleRepeat(nextMeasure, '16n')
   transport.start()
@@ -258,59 +278,51 @@ function initKeyboard() {
 }
 
 function handleKeydown(e) {
-  console.log(e.key, e.code, e.keyCode)
+  // Клавишу держат — браузер повторяет событие, это не новое нажатие
+  if (e.repeat) return
 
-  switch (e.key) {
-    case 'q':
-      fadeInBassHighSynth()
+  // code — место клавиши, он не зависит от раскладки
+  switch (e.code) {
+    case 'KeyQ':
+      bassHighFadeStart = barAt(Tone.now())
       break
   }
 }
 
-function fadeInBassHighSynth() {
-  const currentSecond = Math.floor(transport.seconds)
-  const endSecond = currentSecond + 10
+// AUTOMATION
 
-  const interval = setInterval(() => {
-    if (transport.seconds > endSecond) {
-      clearInterval(interval)
-    }
+function updateFades(bar, time) {
+  const { bassLow, bassHigh } = tunes
 
-    const currentParam = Math.floor(transport.seconds) - currentSecond
-    const volume = currentParam * 6
+  // Где мы на пути: 0 — в начале, 1 — в конце
+  const bassLowProgress = once(bar, bassLow.fade.length)
 
-    updateChannelParam(
-      'bassHighChannel',
-      'volume',
-      tunes.bassLow.channel.volume + volume
-    )
-  }, 100)
+  const bassHighProgress =
+    bassHighFadeStart === null
+      ? 0
+      : once(bar - bassHighFadeStart, bassHigh.fade.length)
+
+  updateChannelParam(
+    'bassLowChannel',
+    'volume',
+    mix(bassLow.fade.from, bassLow.channel.volume, bassLowProgress),
+    time
+  )
+
+  updateChannelParam(
+    'bassHighChannel',
+    'volume',
+    mix(bassHigh.fade.from, bassHigh.channel.volume, bassHighProgress),
+    time
+  )
 }
 
-function nextMeasure() {
+function nextMeasure(time) {
   const bars = transport.position.split(':')[0]
   const quarters = transport.position.split(':')[1]
   const sixteenths = transport.position.split(':')[2][0]
 
-  // console.log(bars, quarters, sixteenths, Math.floor(transport.seconds))
-
-  // if (bars == 4 && quarters == 0 && sixteenths == 0) {
-  //   console.log('YO')
-  // } else if (bars == 8 && quarters == 0 && sixteenths == 0) {
-  //   console.log('YO YO')
-  // }
-
-  if (transport.seconds < 32) {
-    const volume = Math.floor(transport.seconds) * 2
-
-    updateChannelParam(
-      'bassLowChannel',
-      'volume',
-      tunes.bassLow.channel.volume + volume
-    )
-
-    // console.log(tunes.bassLow.channel.volume + volume)
-  }
+  updateFades(barAt(time), time)
 
   if (quarters == '0' && sixteenths == '0') {
     switch (bars) {

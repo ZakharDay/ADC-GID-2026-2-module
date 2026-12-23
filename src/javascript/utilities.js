@@ -40,8 +40,22 @@ function shuffle(array) {
   return array
 }
 
+// ВРЕМЯ: такт → путь от 0 до 1
+
+// Дошёл до конца и стоит
+function once(bar, length) {
+  return Math.max(0, Math.min(bar / length, 1))
+}
+
+// Точка на пути между from и to
+function mix(from, to, progress) {
+  return from + (to - from) * progress
+}
+
+// ИЗИНГ: путь от 0 до 1 → тот же путь с другим характером
+
 function easeInCirc(x) {
   return 1 - Math.sqrt(1 - x ** 2)
 }
 
-export { getRectWithoutBorder, shuffle, easeInCirc }
+export { getRectWithoutBorder, shuffle, once, mix, easeInCirc }

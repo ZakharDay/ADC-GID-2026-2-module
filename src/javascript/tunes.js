@@ -196,11 +196,15 @@ const bassLow = {
     width: 0.5
   },
   channel: {
-    // volume: -18,
-    volume: -80,
+    volume: -18,
     pan: 0,
     mute: mute,
     solo: false
+  },
+  // Откуда (дБ) и за сколько тактов громкость приходит к channel.volume
+  fade: {
+    from: -40,
+    length: 16
   },
   sequence: {
     parts: [
@@ -336,11 +340,14 @@ const bassHigh = {
     roomSize: 0.1
   },
   channel: {
-    // volume: -24,
-    volume: -84,
+    volume: -24,
     pan: 0,
     mute: mute,
     solo: false
+  },
+  fade: {
+    from: -60,
+    length: 4
   },
   sequence: {
     parts: [
