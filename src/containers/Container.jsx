@@ -3,6 +3,7 @@ import React, { PureComponent } from 'react'
 import { init } from '../javascript/controller.js'
 
 import Button from '../components/Button/Button.jsx'
+import ProgressBar from '../components/ProgressBar/ProgressBar.jsx'
 import ToggleButtonSet from '../components/ToggleButtonSet/ToggleButtonSet.jsx'
 import Surface from '../components/Surface/Surface.jsx'
 import ToggleButton from '../components/ToggleButton/ToggleButton.jsx'
@@ -40,6 +41,7 @@ export default class Container extends PureComponent {
 
     this.state = {
       room: 'start',
+      progress: 0,
       parts: partsState,
       effects: effectsState,
       controls: controlsState
@@ -107,6 +109,7 @@ export default class Container extends PureComponent {
   // и какие партии звучат. Только рисуем: звук автоматизация ведёт сама
   updateScreen = () => {
     this.setState((state) => ({
+      progress: this.props.form.getProgress(),
       parts: state.parts.map((part, index) => ({
         ...part,
         current: this.props.parts[index].getCurrent()
@@ -122,6 +125,11 @@ export default class Container extends PureComponent {
     }))
 
     requestAnimationFrame(this.updateScreen)
+  }
+
+  handleSegmentClick = (segment) => {
+    const { update } = this.props.form
+    update(segment)
   }
 
   // Активную кнопку здесь не меняем: её на следующем кадре обновит updateScreen
@@ -219,8 +227,16 @@ export default class Container extends PureComponent {
   }
 
   renderSynthRoom = () => {
+    const { segments } = this.props.form
+    const { progress } = this.state
+
     return (
       <div className="synthRoom">
+        <ProgressBar
+          progress={progress}
+          segments={segments}
+          handleClick={this.handleSegmentClick}
+        />
         <section className="DrumsRow">{this.renderPartsRow()}</section>
         <section className="EffectsZone">{this.renderEffectsZone()}</section>
         <section className="ControlsRow">{this.renderControlsRow()}</section>

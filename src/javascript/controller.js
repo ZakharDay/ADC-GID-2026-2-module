@@ -1,7 +1,12 @@
 import * as Tone from 'tone'
 
 import { tunes } from './tunes.js'
-import { getScheduledPart } from './arrangement.js'
+import {
+  addJump,
+  getJump,
+  getFormProgress,
+  getScheduledPart
+} from './arrangement.js'
 import { automation, getScheduledPosition } from './automation.js'
 import { once, mix, easeInOutSine } from './utilities.js'
 
@@ -25,6 +30,14 @@ const hands = {}
 // Партии, закреплённые кнопкой: { drumsKick: 1 }. Остальные ведёт схема
 const pinnedParts = {}
 
+// Функции, которые создают Tone.Part и запускают её с нужного такта
+const partStarters = []
+
+// Партии после последнего перехода, такт их запуска и партии до него
+let currentParts = []
+let currentPartsBar = 0
+let previousParts = []
+
 // PARTS
 
 // На каждый вариант партии — свой Tone.Part. Играют все сразу, но каждая
@@ -32,16 +45,34 @@ const pinnedParts = {}
 // перезаписывать на ходу, поэтому первая доля не теряется
 function createParts(name, sequence, instrument) {
   sequence.parts.forEach((notes, index) => {
-    const part = new Tone.Part((time, note) => {
-      if (getCurrentPart(name, barAt(time)) !== index) return
+    partStarters.push((startBar) => {
+      const part = new Tone.Part((time, note) => {
+        const bar = barAt(time)
 
-      const { noteName, duration, velocity } = note
-      instrument.triggerAttackRelease(noteName, duration, time, velocity)
-    }, notes).start(0)
+        // Был новый переход: дальше играют партии, запущенные после него
+        if (getJump(bar).bar !== startBar) return
+        if (getCurrentPart(name, bar) !== index) return
 
-    part.loopEnd = sequence.loop
-    part.loop = true
+        const { noteName, duration, velocity } = note
+        instrument.triggerAttackRelease(noteName, duration, time, velocity)
+      }, notes).start(`${startBar}:0:0`)
+
+      part.loopEnd = sequence.loop
+      part.loop = true
+
+      return part
+    })
   })
+}
+
+// Запускает все партии с первой ноты в начале такта bar. Старые доиграют
+// до него и замолчат сами, а на следующем переходе мы их удалим
+function startParts(bar) {
+  previousParts.forEach((part) => part.dispose())
+  previousParts = currentParts
+
+  currentParts = partStarters.map((startPart) => startPart(bar))
+  currentPartsBar = bar
 }
 
 // Закреплённая рукой партия главнее схемы
@@ -71,6 +102,22 @@ function initMaster() {
 
   destination.volume.value = master.volume
   destination.chain(new Tone.Limiter(master.limiter))
+}
+
+// FORM
+
+// Переходим с начала следующего такта. Партии запускаем заново,
+// чтобы часть началась с первого аккорда, а не с середины
+function jumpToSection(section) {
+  const bar = Math.floor(barAt(Tone.now())) + 1
+  addJump(bar, section)
+
+  // Ткнули ещё раз за тот же такт: партии уже ждут его начала
+  if (bar !== currentPartsBar) startParts(bar)
+}
+
+function getFormProgressNow() {
+  return getFormProgress(barAt(Tone.immediate()))
 }
 
 // DRUMS
@@ -392,6 +439,8 @@ function init() {
 
   initKeyboard()
 
+  startParts(0)
+
   setTimeout(() => {
     initTransport()
   }, 1000)
@@ -401,6 +450,8 @@ export {
   init,
   getCurrentPartNow,
   togglePinnedPart,
+  jumpToSection,
+  getFormProgressNow,
   updateEffectParam,
   toggleMuteChannel,
   getPositionNow,

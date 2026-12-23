@@ -1,3 +1,4 @@
+import { getFormTransition } from './arrangement.js'
 import { pingPong, mix, easeInCirc, easeInOutSine } from './utilities.js'
 
 // Как едут ручки эффектов. У каждой две оси, x и y, а у оси — эффект,
@@ -7,9 +8,13 @@ import { pingPong, mix, easeInCirc, easeInOutSine } from './utilities.js'
 // pingPong — как идёт время, изинг — характер, mix — откуда и куда
 
 // Одна дуга на всю форму (32 такта): 0 в такте 4, вершина в такте 20,
-// посередине пика
+// посередине пика. После перехода по форме ручка не прыгает, а плавно
+// переезжает на новое место дуги
 function formArc(bar) {
-  return easeInOutSine(pingPong(bar - 4, 32))
+  const { from, to, progress } = getFormTransition(bar)
+  const getArc = (formBar) => easeInOutSine(pingPong(formBar - 4, 32))
+
+  return mix(getArc(from), getArc(to), easeInOutSine(progress))
 }
 
 const automation = {

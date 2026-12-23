@@ -12,6 +12,7 @@
   --background-dark-grey: #232323;
   --text-grey: #e1e1e1;
 
+  --progress-bar-height: 20px;
   --drums-row-height: 80px;
   --controls-row-height: 80px;
 }

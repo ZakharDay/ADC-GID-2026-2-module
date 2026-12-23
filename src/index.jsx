@@ -1,9 +1,12 @@
 import { createRoot } from 'react-dom/client'
 import { tunes } from './javascript/tunes.js'
+import { sectionsCount } from './javascript/arrangement.js'
 
 import {
   getCurrentPartNow,
   togglePinnedPart,
+  jumpToSection,
+  getFormProgressNow,
   updateEffectParam,
   toggleMuteChannel,
   getPositionNow,
@@ -25,6 +28,11 @@ function automated(name) {
 }
 
 const props = {
+  form: {
+    segments: sectionsCount,
+    getProgress: getFormProgressNow,
+    update: jumpToSection
+  },
   parts: [
     'drumsKick',
     'drumsSnare',

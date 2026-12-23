@@ -50,7 +50,10 @@
   grid-template-rows: 2;
   gap: 10px;
   padding: 10px;
-  height: calc(100vh - var(--drums-row-height) - var(--controls-row-height));
+  height: calc(
+    100vh - var(--progress-bar-height) - var(--drums-row-height) -
+      var(--controls-row-height)
+  );
 
   & > div {
     position: relative;

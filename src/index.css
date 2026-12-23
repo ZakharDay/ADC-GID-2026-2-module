@@ -5,6 +5,7 @@
 @import 'stylesheets/index.css';
 
 @import 'components/Button/Button.css';
+@import 'components/ProgressBar/ProgressBar.css';
 @import 'components/ToggleButton/ToggleButton.css';
 @import 'components/ToggleButtonSet/ToggleButtonSet.css';
 @import 'components/Slider/Slider.css';
