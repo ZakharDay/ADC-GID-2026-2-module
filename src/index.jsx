@@ -2,7 +2,8 @@ import { createRoot } from 'react-dom/client'
 import { tunes } from './javascript/tunes.js'
 
 import {
-  updateInstrumentSequence,
+  getCurrentPartNow,
+  togglePinnedPart,
   updateEffectParam,
   toggleMuteChannel,
   getBassHighEffectsNow,
@@ -14,26 +15,19 @@ import {
 import Container from './containers/Container.jsx'
 
 const props = {
-  drums: [
-    {
-      sequences: tunes.drumsKick.sequence.parts,
-      update: (sequences, sequence) => {
-        updateInstrumentSequence('drumsKickSequence', sequences, sequence)
-      }
-    },
-    {
-      sequences: tunes.drumsSnare.sequence.parts,
-      update: (sequences, sequence) => {
-        updateInstrumentSequence('drumsSnareSequence', sequences, sequence)
-      }
-    },
-    {
-      sequences: tunes.drumsHat.sequence.parts,
-      update: (sequences, sequence) => {
-        updateInstrumentSequence('drumsHatSequence', sequences, sequence)
-      }
-    }
-  ],
+  parts: [
+    'drumsKick',
+    'drumsSnare',
+    'drumsHat',
+    'bassLow',
+    'bassMid',
+    'bassHigh',
+    'highVoice'
+  ].map((name) => ({
+    sequences: tunes[name].sequence.parts,
+    getCurrent: () => getCurrentPartNow(name),
+    update: (sequence) => togglePinnedPart(name, sequence)
+  })),
   // Звук живёт в шкале 0–1, Surface — в 0–100
   effects: [
     {

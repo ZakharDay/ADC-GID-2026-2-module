@@ -67,6 +67,14 @@ const drumsKick = {
         { time: '0:1:0', noteName: 'C2', duration: '4n', velocity: 1 },
         { time: '0:2:0', noteName: 'C2', duration: '4n', velocity: 1 },
         { time: '0:3:0', noteName: 'C2', duration: '4n', velocity: 1 }
+      ],
+      // Пик: лишний удар в конце такта
+      [
+        { time: '0:0:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:1:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:2:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:3:0', noteName: 'C2', duration: '4n', velocity: 1 },
+        { time: '0:3:2', noteName: 'C2', duration: '4n', velocity: 1 }
       ]
     ],
     loop: '1m'
@@ -146,6 +154,13 @@ const drumsHat = {
         { time: '0:3:1', noteName: 'D2', duration: '4n', velocity: 1 },
         { time: '0:3:2', noteName: 'D2', duration: '4n', velocity: 1 },
         { time: '0:3:3', noteName: 'D2', duration: '4n', velocity: 1 }
+      ],
+      // Пик: только слабые доли, звук длиннее
+      [
+        { time: '0:0:2', noteName: 'A2', duration: '4n', velocity: 1 },
+        { time: '0:1:2', noteName: 'A2', duration: '4n', velocity: 1 },
+        { time: '0:2:2', noteName: 'A2', duration: '4n', velocity: 1 },
+        { time: '0:3:2', noteName: 'A2', duration: '4n', velocity: 1 }
       ]
     ],
     loop: '1m',
@@ -212,23 +227,39 @@ const bassLow = {
   },
   sequence: {
     parts: [
+      // Тема: две ноты на такт
       [
-        {
-          time: '0:0:0',
-          noteName: 'C2',
-          duration: '2n',
-          velocity: 1
-        },
-        {
-          time: '0:2:0',
-          noteName: 'F2',
-          duration: '2n',
-          velocity: 1
-        }
+        { time: '0:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
+        { time: '0:2:0', noteName: 'F2', duration: '2n', velocity: 1 },
+        { time: '1:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
+        { time: '1:2:0', noteName: 'F2', duration: '2n', velocity: 1 },
+        { time: '2:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
+        { time: '2:2:0', noteName: 'F2', duration: '2n', velocity: 1 },
+        { time: '3:0:0', noteName: 'C2', duration: '2n', velocity: 1 },
+        { time: '3:2:0', noteName: 'F2', duration: '2n', velocity: 1 }
+      ],
+      // Пик: вдвое чаще, идёт за аккордами Am, F, C, G
+      [
+        { time: '0:0:0', noteName: 'A1', duration: '8n.', velocity: 1 },
+        { time: '0:1:0', noteName: 'A1', duration: '8n.', velocity: 0.8 },
+        { time: '0:2:0', noteName: 'A1', duration: '8n.', velocity: 0.8 },
+        { time: '0:3:0', noteName: 'E2', duration: '8n.', velocity: 1 },
+        { time: '1:0:0', noteName: 'F2', duration: '8n.', velocity: 1 },
+        { time: '1:1:0', noteName: 'F2', duration: '8n.', velocity: 0.8 },
+        { time: '1:2:0', noteName: 'F2', duration: '8n.', velocity: 0.8 },
+        { time: '1:3:0', noteName: 'C2', duration: '8n.', velocity: 1 },
+        { time: '2:0:0', noteName: 'C2', duration: '8n.', velocity: 1 },
+        { time: '2:1:0', noteName: 'C2', duration: '8n.', velocity: 0.8 },
+        { time: '2:2:0', noteName: 'C2', duration: '8n.', velocity: 0.8 },
+        { time: '2:3:0', noteName: 'G2', duration: '8n.', velocity: 1 },
+        { time: '3:0:0', noteName: 'G2', duration: '8n.', velocity: 1 },
+        { time: '3:1:0', noteName: 'G2', duration: '8n.', velocity: 0.8 },
+        { time: '3:2:0', noteName: 'G2', duration: '8n.', velocity: 0.8 },
+        { time: '3:3:0', noteName: 'D2', duration: '8n.', velocity: 1 }
       ]
-    ]
-  },
-  loop: '1m'
+    ],
+    loop: '4m'
+  }
 }
 
 const bassMid = {
@@ -283,15 +314,29 @@ const bassMid = {
     mute: mute,
     solo: false
   },
-  sequence: [
-    {
-      time: '1:2:2',
-      noteName: 'D2',
-      duration: '4n',
-      velocity: 1
-    }
-  ],
-  loop: '8m'
+  sequence: {
+    parts: [
+      // Тема: одна долгая нота на такт
+      [
+        { time: '0:0:0', noteName: 'E3', duration: '2n.', velocity: 0.8 },
+        { time: '1:0:0', noteName: 'A3', duration: '2n.', velocity: 0.7 },
+        { time: '2:0:0', noteName: 'G3', duration: '2n.', velocity: 0.8 },
+        { time: '3:0:0', noteName: 'E3', duration: '2n.', velocity: 0.7 }
+      ],
+      // Пик: отвечает на слабые доли
+      [
+        { time: '0:0:2', noteName: 'E3', duration: '4n', velocity: 0.8 },
+        { time: '0:2:2', noteName: 'A3', duration: '4n', velocity: 0.8 },
+        { time: '1:0:2', noteName: 'F3', duration: '4n', velocity: 0.8 },
+        { time: '1:2:2', noteName: 'A3', duration: '4n', velocity: 0.8 },
+        { time: '2:0:2', noteName: 'E3', duration: '4n', velocity: 0.8 },
+        { time: '2:2:2', noteName: 'G3', duration: '4n', velocity: 0.8 },
+        { time: '3:0:2', noteName: 'D3', duration: '4n', velocity: 0.8 },
+        { time: '3:2:2', noteName: 'G3', duration: '4n', velocity: 0.8 }
+      ]
+    ],
+    loop: '4m'
+  }
 }
 
 const bassHigh = {
@@ -382,10 +427,37 @@ const bassHigh = {
           duration: '1m',
           velocity: 1
         }
+      ],
+      // Пик: аккорды меняются каждый такт — Am, F, C, G
+      [
+        {
+          time: '0:0:0',
+          noteName: ['C4', 'E4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '1:0:0',
+          noteName: ['C4', 'F4', 'A4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '2:0:0',
+          noteName: ['C4', 'E4', 'G4'],
+          duration: '1m',
+          velocity: 1
+        },
+        {
+          time: '3:0:0',
+          noteName: ['B3', 'D4', 'G4'],
+          duration: '1m',
+          velocity: 1
+        }
       ]
-    ]
-  },
-  loop: '4m'
+    ],
+    loop: '4m'
+  }
 }
 
 const highVoice = {
@@ -446,25 +518,39 @@ const highVoice = {
     roomSize: 0.1
   },
   channel: {
-    volume: -20,
+    volume: -4,
     pan: 0,
     mute: mute,
     solo: false
   },
   sequence: {
-    part: [
-      {
-        time: '0:0:0',
-        noteName: 'A6',
-        duration: '16n',
-        velocity: 1
-      }
+    parts: [
+      // Тема: редкие капли, остальное доигрывает задержка
+      [
+        { time: '0:2:0', noteName: 'E5', duration: '4n', velocity: 0.7 },
+        { time: '1:2:0', noteName: 'A5', duration: '4n', velocity: 0.6 },
+        { time: '3:0:0', noteName: 'G5', duration: '4n', velocity: 0.7 },
+        { time: '3:2:0', noteName: 'E5', duration: '4n', velocity: 0.5 }
+      ],
+      // Пик: мелодия по нотам аккордов
+      [
+        { time: '0:0:0', noteName: 'E5', duration: '8n', velocity: 0.8 },
+        { time: '0:1:2', noteName: 'A5', duration: '8n', velocity: 0.6 },
+        { time: '0:3:0', noteName: 'C6', duration: '8n', velocity: 0.7 },
+        { time: '1:0:0', noteName: 'C6', duration: '8n', velocity: 0.8 },
+        { time: '1:1:2', noteName: 'A5', duration: '8n', velocity: 0.6 },
+        { time: '1:3:0', noteName: 'F5', duration: '8n', velocity: 0.7 },
+        { time: '2:0:0', noteName: 'G5', duration: '8n', velocity: 0.8 },
+        { time: '2:1:2', noteName: 'E5', duration: '8n', velocity: 0.6 },
+        { time: '2:3:0', noteName: 'G5', duration: '8n', velocity: 0.7 },
+        { time: '3:0:0', noteName: 'D5', duration: '8n', velocity: 0.8 },
+        { time: '3:1:2', noteName: 'G5', duration: '8n', velocity: 0.6 },
+        { time: '3:3:0', noteName: 'B5', duration: '8n', velocity: 0.7 }
+      ]
     ],
-    loop: '2m'
+    loop: '4m'
   }
 }
-
-const highVoiceNotes = highVoice.sequence.part.map((s) => s.noteName)
 
 const tunes = {
   master,
@@ -475,8 +561,7 @@ const tunes = {
   bassLow,
   bassMid,
   bassHigh,
-  highVoice,
-  highVoiceNotes
+  highVoice
 }
 
 export { tunes }

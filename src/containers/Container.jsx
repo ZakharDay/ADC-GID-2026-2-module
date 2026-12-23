@@ -11,16 +11,16 @@ export default class Container extends PureComponent {
   constructor(props) {
     super(props)
 
-    const { drums, effects, controls } = props
+    const { parts, effects, controls } = props
 
-    const drumsState = []
+    const partsState = []
     const effectsState = []
     const controlsState = []
 
-    drums.forEach((drum) => {
-      drumsState.push({
-        sequences: drum.sequences,
-        current: 0
+    parts.forEach((part) => {
+      partsState.push({
+        sequences: part.sequences,
+        current: null
       })
     })
 
@@ -40,7 +40,7 @@ export default class Container extends PureComponent {
 
     this.state = {
       room: 'start',
-      drums: drumsState,
+      parts: partsState,
       effects: effectsState,
       controls: controlsState
     }
@@ -100,13 +100,17 @@ export default class Container extends PureComponent {
     })
 
     init()
-    this.updateSurfaces()
+    this.updateScreen()
   }
 
-  // На каждом кадре спрашиваем у автоматизации, где сейчас ручки.
-  // Только рисуем: звук автоматизация ведёт сама
-  updateSurfaces = () => {
+  // На каждом кадре спрашиваем у автоматизации, где сейчас ручки
+  // и какие партии звучат. Только рисуем: звук автоматизация ведёт сама
+  updateScreen = () => {
     this.setState((state) => ({
+      parts: state.parts.map((part, index) => ({
+        ...part,
+        current: this.props.parts[index].getCurrent()
+      })),
       effects: state.effects.map((effect, index) => {
         const { getPosition } = this.props.effects[index]
         const position = getPosition ? getPosition() : null
@@ -117,17 +121,12 @@ export default class Container extends PureComponent {
       })
     }))
 
-    requestAnimationFrame(this.updateSurfaces)
+    requestAnimationFrame(this.updateScreen)
   }
 
-  handleDrumChange = (index, sequence) => {
-    const { update } = this.props.drums[index]
-    const { sequences } = this.state.drums[index]
-    const drums = structuredClone(this.state.drums)
-    drums[index].current = sequence
-
-    this.setState({ drums })
-    update(sequences, sequence)
+  // Активную кнопку здесь не меняем: её на следующем кадре обновит updateScreen
+  handlePartChange = (index, sequence) => {
+    this.props.parts[index].update(sequence)
   }
 
   handleChannelToggleMute = (index) => {
@@ -147,25 +146,25 @@ export default class Container extends PureComponent {
     )
   }
 
-  renderDrumsRow = () => {
-    const { drums } = this.state
+  renderPartsRow = () => {
+    const { parts } = this.state
     const elements = []
 
-    drums.forEach((drum, index) => {
+    parts.forEach((part, index) => {
       const options = []
 
-      drum.sequences.forEach((s, index) => {
+      part.sequences.forEach((s, index) => {
         options.push(index)
       })
 
       elements.push(
         <ToggleButtonSet
-          value={drum.current}
+          value={part.current}
           options={options}
           handleClick={(sequence) => {
-            this.handleDrumChange(index, sequence)
+            this.handlePartChange(index, sequence)
           }}
-          key={`drum_${index}`}
+          key={`part_${index}`}
         />
       )
     })
@@ -222,7 +221,7 @@ export default class Container extends PureComponent {
   renderSynthRoom = () => {
     return (
       <div className="synthRoom">
-        <section className="DrumsRow">{this.renderDrumsRow()}</section>
+        <section className="DrumsRow">{this.renderPartsRow()}</section>
         <section className="EffectsZone">{this.renderEffectsZone()}</section>
         <section className="ControlsRow">{this.renderControlsRow()}</section>
       </div>

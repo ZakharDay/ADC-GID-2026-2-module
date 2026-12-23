@@ -1,5 +1,4 @@
 let drumsBusStore = {}
-let instrumentsStore = {}
 let effectsStore = {}
 let channelsStore = {}
 
@@ -13,14 +12,6 @@ function setDrumsBusStore(newDrumsBusStore) {
 
 function updateDrumsBusStoreItem(key, value) {
   drumsBusStore[key] = value
-}
-
-function getInstrumentsStoreItem(key) {
-  return instrumentsStore[key]
-}
-
-function updateInstrumentsStoreItem(key, value) {
-  instrumentsStore[key] = value
 }
 
 function getEffectsStoreItem(key) {
@@ -43,9 +34,6 @@ export {
   getDrumsBusStore,
   setDrumsBusStore,
   updateDrumsBusStoreItem,
-  //
-  getInstrumentsStoreItem,
-  updateInstrumentsStoreItem,
   //
   getEffectsStoreItem,
   updateEffectsStoreItem,
