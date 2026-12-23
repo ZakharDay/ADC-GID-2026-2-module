@@ -95,6 +95,24 @@ export default class Container extends PureComponent {
     })
 
     init()
+    this.updateSurfaces()
+  }
+
+  // На каждом кадре спрашиваем у автоматизации, где сейчас ручки.
+  // Только рисуем: звук автоматизация ведёт сама
+  updateSurfaces = () => {
+    this.setState((state) => ({
+      effects: state.effects.map((effect, index) => {
+        const { getPosition } = this.props.effects[index]
+        const position = getPosition ? getPosition() : null
+
+        if (!position) return effect
+
+        return { ...effect, x: position.x * 100, y: position.y * 100 }
+      })
+    }))
+
+    requestAnimationFrame(this.updateSurfaces)
   }
 
   handleDrumChange = (index, sequence) => {

@@ -4,7 +4,8 @@ import { tunes } from './javascript/tunes.js'
 import {
   updateInstrumentSequence,
   updateEffectParam,
-  toggleMuteChannel
+  toggleMuteChannel,
+  getBassHighEffectsNow
 } from './javascript/controller.js'
 
 import Container from './containers/Container.jsx'
@@ -30,10 +31,11 @@ const props = {
       }
     }
   ],
+  // Звук живёт в шкале 0–1, Surface — в 0–100
   effects: [
     {
-      x: tunes.bassLow.synth.envelope.attack,
-      y: tunes.bassLow.synth.envelope.release,
+      x: tunes.bassLow.synth.envelope.attack * 100,
+      y: tunes.bassLow.synth.envelope.release * 100,
       update: (x, y) => {
         updateEffectParam(
           'bassLowSynth',
@@ -52,8 +54,8 @@ const props = {
       }
     },
     {
-      x: tunes.bassMid.synth.envelope.attack,
-      y: tunes.bassMid.synth.envelope.release,
+      x: tunes.bassMid.synth.envelope.attack * 100,
+      y: tunes.bassMid.synth.envelope.release * 100,
       update: (x, y) => {
         updateEffectParam(
           'bassMidSynth',
@@ -72,8 +74,8 @@ const props = {
       }
     },
     {
-      x: tunes.bassHigh.synth.envelope.attack,
-      y: tunes.bassHigh.synth.envelope.release,
+      x: tunes.bassHigh.synth.envelope.attack * 100,
+      y: tunes.bassHigh.synth.envelope.release * 100,
       update: (x, y) => {
         updateEffectParam(
           'bassHighSynth',
@@ -92,8 +94,8 @@ const props = {
       }
     },
     {
-      x: tunes.highVoice.synth.envelope.attack,
-      y: tunes.highVoice.synth.envelope.release,
+      x: tunes.highVoice.synth.envelope.attack * 100,
+      y: tunes.highVoice.synth.envelope.release * 100,
       update: (x, y) => {
         updateEffectParam(
           'highVoiceSynth',
@@ -112,8 +114,8 @@ const props = {
       }
     },
     {
-      x: tunes.bassLow.tremolo.wet,
-      y: tunes.bassLow.stereoWidener.wet,
+      x: tunes.bassLow.tremolo.wet * 100,
+      y: tunes.bassLow.stereoWidener.wet * 100,
       update: (x, y) => {
         updateEffectParam('bassLowTremolo', 'effect', 'wet', 'value', x / 100)
         updateEffectParam(
@@ -126,8 +128,8 @@ const props = {
       }
     },
     {
-      x: tunes.bassMid.stereoWidener.wet,
-      y: tunes.bassMid.jcReverb.wet,
+      x: tunes.bassMid.stereoWidener.wet * 100,
+      y: tunes.bassMid.jcReverb.wet * 100,
       update: (x, y) => {
         updateEffectParam(
           'bassMidStereoWidener',
@@ -140,16 +142,17 @@ const props = {
       }
     },
     {
-      x: tunes.bassHigh.vibrato.wet,
-      y: tunes.bassHigh.jcReverb.wet,
+      x: tunes.bassHigh.vibrato.wet * 100,
+      y: tunes.bassHigh.jcReverb.wet * 100,
+      getPosition: getBassHighEffectsNow,
       update: (x, y) => {
         updateEffectParam('bassHighVibrato', 'effect', 'wet', 'value', x / 100)
         updateEffectParam('bassHighJCReverb', 'effect', 'wet', 'value', y / 100)
       }
     },
     {
-      x: tunes.highVoice.jcReverb.wet,
-      y: tunes.highVoice.pingPongDelay.wet,
+      x: tunes.highVoice.jcReverb.wet * 100,
+      y: tunes.highVoice.pingPongDelay.wet * 100,
       update: (x, y) => {
         updateEffectParam(
           'highVoiceJCReverb',

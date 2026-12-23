@@ -1,7 +1,7 @@
 import * as Tone from 'tone'
 
 import { tunes } from './tunes.js'
-import { once, mix } from './utilities.js'
+import { once, mix, easeInCirc } from './utilities.js'
 
 import {
   getInstrumentsStoreItem,
@@ -18,6 +18,9 @@ let transport
 
 // Такт, в котором нажали Q. Пока не нажали — null
 let bassHighFadeStart = null
+
+// Такт, в котором нажали W: с него ручка bassHigh едет сама
+let bassHighEffectsStart = null
 
 // MASTER
 
@@ -250,6 +253,13 @@ function updateChannelParam(name, param, value, time) {
   node[param].rampTo(value, '16n', time)
 }
 
+// То же для wet эффекта: ручка руками ставит значение сразу,
+// автоматизация ведёт плавно от тика к тику
+function rampEffectWet(name, value, time) {
+  const node = getEffectsStoreItem(name)
+  node.wet.rampTo(value, '16n', time)
+}
+
 function toggleMuteChannel(name) {
   const node = getChannelsStoreItem(name)
   node.mute = !node.mute
@@ -285,6 +295,10 @@ function handleKeydown(e) {
   switch (e.code) {
     case 'KeyQ':
       bassHighFadeStart = barAt(Tone.now())
+      break
+
+    case 'KeyW':
+      bassHighEffectsStart = barAt(Tone.now())
       break
   }
 }
@@ -325,12 +339,42 @@ function updateFades(bar, time) {
   )
 }
 
+// Где ручка эффектов bassHigh в этот такт, 0–1. null — сама не едет.
+// Одну и ту же функцию спрашивают и звук, и экран
+function getBassHighEffects(bar) {
+  if (bassHighEffectsStart === null) return null
+
+  const progress = once(bar - bassHighEffectsStart, 4)
+
+  return {
+    x: progress,
+    y: easeInCirc(progress)
+  }
+}
+
+// Звук: спрашивает на каждой шестнадцатой
+function updateEffects(bar, time) {
+  const position = getBassHighEffects(bar)
+
+  if (position) {
+    rampEffectWet('bassHighVibrato', position.x, time)
+    rampEffectWet('bassHighJCReverb', position.y, time)
+  }
+}
+
+// Экран: спрашивает на каждом кадре. Tone планирует звук чуть заранее,
+// поэтому берём immediate — то, что слышно прямо сейчас
+function getBassHighEffectsNow() {
+  return getBassHighEffects(barAt(Tone.immediate()))
+}
+
 function nextMeasure(time) {
   const bars = transport.position.split(':')[0]
   const quarters = transport.position.split(':')[1]
   const sixteenths = transport.position.split(':')[2][0]
 
   updateFades(barAt(time), time)
+  updateEffects(barAt(time), time)
 
   if (quarters == '0' && sixteenths == '0') {
     switch (bars) {
@@ -388,4 +432,10 @@ function init() {
   }, 1000)
 }
 
-export { init, updateInstrumentSequence, updateEffectParam, toggleMuteChannel }
+export {
+  init,
+  updateInstrumentSequence,
+  updateEffectParam,
+  toggleMuteChannel,
+  getBassHighEffectsNow
+}
