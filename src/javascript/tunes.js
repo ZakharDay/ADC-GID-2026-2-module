@@ -170,7 +170,7 @@ const drumsHat = {
 
 const bassLow = {
   synth: {
-    volume: 1,
+    volume: -2,
     detune: 0.3,
     portamento: 0.05,
     envelope: {
@@ -309,7 +309,7 @@ const bassMid = {
     roomSize: 0.1
   },
   channel: {
-    volume: -8,
+    volume: -13,
     pan: 0,
     mute: mute,
     solo: false

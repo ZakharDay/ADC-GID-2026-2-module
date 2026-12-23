@@ -6,13 +6,23 @@ import {
   togglePinnedPart,
   updateEffectParam,
   toggleMuteChannel,
-  getBassHighEffectsNow,
-  holdBassHighEffects,
-  moveBassHighEffects,
-  releaseBassHighEffects
+  getPositionNow,
+  holdPosition,
+  movePosition,
+  releasePosition
 } from './javascript/controller.js'
 
 import Container from './containers/Container.jsx'
+
+// Связывает Surface с автоматизацией: спросить, где ручка,
+// взять её рукой и отпустить
+function automated(name) {
+  return {
+    getPosition: () => getPositionNow(name),
+    hold: () => holdPosition(name),
+    release: () => releasePosition(name)
+  }
+}
 
 const props = {
   parts: [
@@ -112,11 +122,13 @@ const props = {
     },
     {
       x: tunes.bassLow.tremolo.wet * 100,
-      y: tunes.bassLow.stereoWidener.wet * 100,
+      y: tunes.bassLow.distortion.wet * 100,
+      ...automated('bassLow'),
       update: (x, y) => {
+        movePosition('bassLow', x / 100, y / 100)
         updateEffectParam('bassLowTremolo', 'effect', 'wet', 'value', x / 100)
         updateEffectParam(
-          'bassLowStereoWidener',
+          'bassLowDistortion',
           'effect',
           'wet',
           'value',
@@ -127,7 +139,9 @@ const props = {
     {
       x: tunes.bassMid.stereoWidener.wet * 100,
       y: tunes.bassMid.jcReverb.wet * 100,
+      ...automated('bassMid'),
       update: (x, y) => {
+        movePosition('bassMid', x / 100, y / 100)
         updateEffectParam(
           'bassMidStereoWidener',
           'effect',
@@ -141,11 +155,9 @@ const props = {
     {
       x: tunes.bassHigh.vibrato.wet * 100,
       y: tunes.bassHigh.jcReverb.wet * 100,
-      getPosition: getBassHighEffectsNow,
-      hold: holdBassHighEffects,
-      release: releaseBassHighEffects,
+      ...automated('bassHigh'),
       update: (x, y) => {
-        moveBassHighEffects(x / 100, y / 100)
+        movePosition('bassHigh', x / 100, y / 100)
         updateEffectParam('bassHighVibrato', 'effect', 'wet', 'value', x / 100)
         updateEffectParam('bassHighJCReverb', 'effect', 'wet', 'value', y / 100)
       }
@@ -153,7 +165,9 @@ const props = {
     {
       x: tunes.highVoice.jcReverb.wet * 100,
       y: tunes.highVoice.pingPongDelay.wet * 100,
+      ...automated('highVoice'),
       update: (x, y) => {
+        movePosition('highVoice', x / 100, y / 100)
         updateEffectParam(
           'highVoiceJCReverb',
           'effect',

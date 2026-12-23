@@ -2,7 +2,8 @@ import * as Tone from 'tone'
 
 import { tunes } from './tunes.js'
 import { getScheduledPart } from './arrangement.js'
-import { once, pingPong, mix, easeInOutSine } from './utilities.js'
+import { automation, getScheduledPosition } from './automation.js'
+import { once, mix, easeInOutSine } from './utilities.js'
 
 import {
   getEffectsStoreItem,
@@ -17,12 +18,9 @@ let transport
 // Такт, в котором нажали Q. Пока не нажали — null
 let bassHighFadeStart = null
 
-// Такт, в котором нажали W: с него ручка bassHigh едет сама
-let bassHighEffectsStart = null
-
-// Где рука оставила ручку bassHigh: { x, y, releasedAt }, x и y — 0–1.
+// Где рука оставила ручки: { bassHigh: { x, y, releasedAt } }, x и y — 0–1.
 // releasedAt — такт, в котором отпустили; пока держат — null
-let bassHighHand = null
+const hands = {}
 
 // Партии, закреплённые кнопкой: { drumsKick: 1 }. Остальные ведёт схема
 const pinnedParts = {}
@@ -139,6 +137,7 @@ function initBassLow() {
   )
 
   updateEffectsStoreItem('bassLowSynth', bassLowSynth)
+  updateEffectsStoreItem('bassLowDistortion', bassLowDistortion)
   updateEffectsStoreItem('bassLowTremolo', bassLowTremolo)
   updateEffectsStoreItem('bassLowStereoWidener', bassLowStereoWidener)
   updateChannelsStoreItem('bassLowChannel', bassLowChannel)
@@ -283,10 +282,6 @@ function handleKeydown(e) {
     case 'KeyQ':
       bassHighFadeStart = barAt(Tone.now())
       break
-
-    case 'KeyW':
-      bassHighEffectsStart = barAt(Tone.now())
-      break
   }
 }
 
@@ -326,28 +321,14 @@ function updateFades(bar, time) {
   )
 }
 
-// Где была бы ручка без руки
-function getBassHighEffectsCurve(bar) {
-  // once(…, 4) доезжал и стоял, pingPong(…, 8) ездит 4 такта туда
-  // и 4 обратно: изинг стал LFO
-  const progress = pingPong(bar - bassHighEffectsStart, 8)
-
-  return {
-    x: progress,
-    y: easeInOutSine(progress)
-  }
-}
-
-// Где ручка эффектов bassHigh в этот такт, 0–1. null — сама не едет.
-// Одну и ту же функцию спрашивают и звук, и экран
-function getBassHighEffects(bar) {
-  if (bassHighEffectsStart === null) return null
-
-  const curve = getBassHighEffectsCurve(bar)
-  const hand = bassHighHand
+// Где ручка в этот такт, 0–1. Одну и ту же функцию спрашивают
+// и звук, и экран
+function getPosition(name, bar) {
+  const curve = getScheduledPosition(name, bar)
+  const hand = hands[name]
 
   // Руки не было
-  if (hand === null) return curve
+  if (!hand) return curve
 
   // Держат: рука главнее
   if (hand.releasedAt === null) return hand
@@ -362,33 +343,34 @@ function getBassHighEffects(bar) {
   }
 }
 
-function holdBassHighEffects() {
-  const position = getBassHighEffectsNow()
-  if (position) moveBassHighEffects(position.x, position.y)
+function holdPosition(name) {
+  const { x, y } = getPositionNow(name)
+  movePosition(name, x, y)
 }
 
-function moveBassHighEffects(x, y) {
-  bassHighHand = { x, y, releasedAt: null }
+function movePosition(name, x, y) {
+  hands[name] = { x, y, releasedAt: null }
 }
 
-function releaseBassHighEffects() {
-  if (bassHighHand) bassHighHand.releasedAt = barAt(Tone.immediate())
+function releasePosition(name) {
+  if (hands[name]) hands[name].releasedAt = barAt(Tone.immediate())
 }
 
 // Звук: спрашивает на каждой шестнадцатой
 function updateEffects(bar, time) {
-  const position = getBassHighEffects(bar)
+  Object.keys(automation).forEach((name) => {
+    const { x, y } = automation[name]
+    const position = getPosition(name, bar)
 
-  if (position) {
-    rampEffectWet('bassHighVibrato', position.x, time)
-    rampEffectWet('bassHighJCReverb', position.y, time)
-  }
+    rampEffectWet(x.effect, position.x, time)
+    rampEffectWet(y.effect, position.y, time)
+  })
 }
 
 // Экран: спрашивает на каждом кадре. Tone планирует звук чуть заранее,
 // поэтому берём immediate — то, что слышно прямо сейчас
-function getBassHighEffectsNow() {
-  return getBassHighEffects(barAt(Tone.immediate()))
+function getPositionNow(name) {
+  return getPosition(name, barAt(Tone.immediate()))
 }
 
 function nextMeasure(time) {
@@ -421,8 +403,8 @@ export {
   togglePinnedPart,
   updateEffectParam,
   toggleMuteChannel,
-  getBassHighEffectsNow,
-  holdBassHighEffects,
-  moveBassHighEffects,
-  releaseBassHighEffects
+  getPositionNow,
+  holdPosition,
+  movePosition,
+  releasePosition
 }
