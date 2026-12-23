@@ -22,6 +22,10 @@ let bassHighFadeStart = null
 // Такт, в котором нажали W: с него ручка bassHigh едет сама
 let bassHighEffectsStart = null
 
+// Где рука оставила ручку bassHigh: { x, y, releasedAt }, x и y — 0–1.
+// releasedAt — такт, в котором отпустили; пока держат — null
+let bassHighHand = null
+
 // MASTER
 
 function initMaster() {
@@ -339,11 +343,8 @@ function updateFades(bar, time) {
   )
 }
 
-// Где ручка эффектов bassHigh в этот такт, 0–1. null — сама не едет.
-// Одну и ту же функцию спрашивают и звук, и экран
-function getBassHighEffects(bar) {
-  if (bassHighEffectsStart === null) return null
-
+// Где была бы ручка без руки
+function getBassHighEffectsCurve(bar) {
   // once(…, 4) доезжал и стоял, pingPong(…, 8) ездит 4 такта туда
   // и 4 обратно: изинг стал LFO
   const progress = pingPong(bar - bassHighEffectsStart, 8)
@@ -352,6 +353,43 @@ function getBassHighEffects(bar) {
     x: progress,
     y: easeInOutSine(progress)
   }
+}
+
+// Где ручка эффектов bassHigh в этот такт, 0–1. null — сама не едет.
+// Одну и ту же функцию спрашивают и звук, и экран
+function getBassHighEffects(bar) {
+  if (bassHighEffectsStart === null) return null
+
+  const curve = getBassHighEffectsCurve(bar)
+  const hand = bassHighHand
+
+  // Руки не было
+  if (hand === null) return curve
+
+  // Держат: рука главнее
+  if (hand.releasedAt === null) return hand
+
+  // Отпустили: за 2 такта плавно переходим от руки к кривой.
+  // Кривая всё это время едет дальше, и мы догоняем её на ходу
+  const progress = easeInOutSine(once(bar - hand.releasedAt, 2))
+
+  return {
+    x: mix(hand.x, curve.x, progress),
+    y: mix(hand.y, curve.y, progress)
+  }
+}
+
+function holdBassHighEffects() {
+  const position = getBassHighEffectsNow()
+  if (position) moveBassHighEffects(position.x, position.y)
+}
+
+function moveBassHighEffects(x, y) {
+  bassHighHand = { x, y, releasedAt: null }
+}
+
+function releaseBassHighEffects() {
+  if (bassHighHand) bassHighHand.releasedAt = barAt(Tone.immediate())
 }
 
 // Звук: спрашивает на каждой шестнадцатой
@@ -439,5 +477,8 @@ export {
   updateInstrumentSequence,
   updateEffectParam,
   toggleMuteChannel,
-  getBassHighEffectsNow
+  getBassHighEffectsNow,
+  holdBassHighEffects,
+  moveBassHighEffects,
+  releaseBassHighEffects
 }

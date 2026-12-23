@@ -53,6 +53,7 @@ export default class Container extends PureComponent {
   }
 
   handleSurfaceActive = (index) => {
+    const { hold } = this.props.effects[index]
     const effects = structuredClone(this.state.effects)
 
     effects.forEach((effect, i) => {
@@ -62,12 +63,16 @@ export default class Container extends PureComponent {
     })
 
     this.setState({ effects })
+    if (hold) hold()
   }
 
   handleSurfacesInactive = () => {
     const effects = structuredClone(this.state.effects)
 
-    effects.forEach((effect) => {
+    effects.forEach((effect, i) => {
+      const { release } = this.props.effects[i]
+      if (effect.active && release) release()
+
       effect.active = false
     })
 

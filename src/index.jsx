@@ -5,7 +5,10 @@ import {
   updateInstrumentSequence,
   updateEffectParam,
   toggleMuteChannel,
-  getBassHighEffectsNow
+  getBassHighEffectsNow,
+  holdBassHighEffects,
+  moveBassHighEffects,
+  releaseBassHighEffects
 } from './javascript/controller.js'
 
 import Container from './containers/Container.jsx'
@@ -145,7 +148,10 @@ const props = {
       x: tunes.bassHigh.vibrato.wet * 100,
       y: tunes.bassHigh.jcReverb.wet * 100,
       getPosition: getBassHighEffectsNow,
+      hold: holdBassHighEffects,
+      release: releaseBassHighEffects,
       update: (x, y) => {
+        moveBassHighEffects(x / 100, y / 100)
         updateEffectParam('bassHighVibrato', 'effect', 'wet', 'value', x / 100)
         updateEffectParam('bassHighJCReverb', 'effect', 'wet', 'value', y / 100)
       }
