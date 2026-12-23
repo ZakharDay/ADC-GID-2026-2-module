@@ -1,7 +1,7 @@
 import * as Tone from 'tone'
 
 import { tunes } from './tunes.js'
-import { once, mix, easeInCirc } from './utilities.js'
+import { once, pingPong, mix, easeInOutSine } from './utilities.js'
 
 import {
   getInstrumentsStoreItem,
@@ -344,11 +344,13 @@ function updateFades(bar, time) {
 function getBassHighEffects(bar) {
   if (bassHighEffectsStart === null) return null
 
-  const progress = once(bar - bassHighEffectsStart, 4)
+  // once(…, 4) доезжал и стоял, pingPong(…, 8) ездит 4 такта туда
+  // и 4 обратно: изинг стал LFO
+  const progress = pingPong(bar - bassHighEffectsStart, 8)
 
   return {
     x: progress,
-    y: easeInCirc(progress)
+    y: easeInOutSine(progress)
   }
 }
 
