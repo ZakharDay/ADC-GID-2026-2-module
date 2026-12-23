@@ -1,7 +1,6 @@
 import React, { PureComponent } from 'react'
 
 import { init } from '../javascript/controller.js'
-import { getDrumsStore } from '../javascript/store.js'
 
 import Button from '../components/Button/Button.jsx'
 import ToggleButtonSet from '../components/ToggleButtonSet/ToggleButtonSet.jsx'

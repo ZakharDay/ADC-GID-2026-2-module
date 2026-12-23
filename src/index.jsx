@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { tunes } from './javascript/tunes.js'
 
 import {
-  updateDrumSequence,
+  updateInstrumentSequence,
   updateEffectParam,
   toggleMuteChannel
 } from './javascript/controller.js'
@@ -14,19 +14,19 @@ const props = {
     {
       sequences: tunes.drumsKick.sequence.parts,
       update: (sequences, sequence) => {
-        updateDrumSequence('drumsKickSequence', sequences, sequence)
+        updateInstrumentSequence('drumsKickSequence', sequences, sequence)
       }
     },
     {
       sequences: tunes.drumsSnare.sequence.parts,
       update: (sequences, sequence) => {
-        updateDrumSequence('drumsSnareSequence', sequences, sequence)
+        updateInstrumentSequence('drumsSnareSequence', sequences, sequence)
       }
     },
     {
       sequences: tunes.drumsHat.sequence.parts,
       update: (sequences, sequence) => {
-        updateDrumSequence('drumsHatSequence', sequences, sequence)
+        updateInstrumentSequence('drumsHatSequence', sequences, sequence)
       }
     }
   ],
