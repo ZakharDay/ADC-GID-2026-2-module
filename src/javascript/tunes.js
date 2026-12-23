@@ -1,5 +1,12 @@
 const mute = false
 
+// Общий выход: громкость всего микса (дБ) и потолок, выше которого
+// лимитер не пускает
+const master = {
+  volume: 13,
+  limiter: -1
+}
+
 const drumsBus = {
   tremolo: {
     wet: 0.5,
@@ -146,16 +153,16 @@ const drumsHat = {
 
 const bassLow = {
   synth: {
-    volume: 0.8,
+    volume: 1,
     detune: 0.3,
     portamento: 0.05,
     envelope: {
-      attack: 0.05,
+      attack: 0.02,
       attackCurve: 'exponential',
-      decay: 0.2,
+      decay: 0.3,
       decayCurve: 'exponential',
-      sustain: 0.2,
-      release: 1,
+      sustain: 0.8,
+      release: 0.3,
       releaseCurve: 'exponential'
     },
     oscillator: {
@@ -165,16 +172,28 @@ const bassLow = {
       harmonicity: 0.5
     }
   },
+  // Грязь: половина звука идёт через перегруз
+  distortion: {
+    wet: 0.5,
+    distortion: 0.6
+  },
+  // Срезает верх, чтобы перегруз рычал, а не трещал
+  filter: {
+    type: 'lowpass',
+    frequency: 900,
+    rolloff: -12
+  },
+  // Плавная волна, а не square: прямоугольная рубит звук и щёлкает
   tremolo: {
     wet: 1,
-    frequency: 30,
-    type: 'square',
-    depth: 0.9,
-    spread: 100
+    frequency: 7.5,
+    type: 'sine',
+    depth: 0.4,
+    spread: 0
   },
   stereoWidener: {
     wet: 0.8,
-    width: 0.9
+    width: 0.5
   },
   channel: {
     // volume: -18,
@@ -435,6 +454,7 @@ const highVoice = {
 const highVoiceNotes = highVoice.sequence.part.map((s) => s.noteName)
 
 const tunes = {
+  master,
   drumsBus,
   drumsKick,
   drumsSnare,

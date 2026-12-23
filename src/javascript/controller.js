@@ -15,6 +15,16 @@ import {
 
 let transport
 
+// MASTER
+
+function initMaster() {
+  const { master } = tunes
+  const destination = Tone.getDestination()
+
+  destination.volume.value = master.volume
+  destination.chain(new Tone.Limiter(master.limiter))
+}
+
 // DRUMS
 
 function initDrumsStack() {
@@ -81,11 +91,21 @@ function initDrumsStack() {
 
 function initBassLow() {
   const { bassLow } = tunes
-  const bassLowSynth = new Tone.PolySynth(bassLow.synth)
+  const bassLowSynth = new Tone.PolySynth(Tone.Synth, bassLow.synth)
+  const bassLowDistortion = new Tone.Distortion(bassLow.distortion)
+  const bassLowFilter = new Tone.Filter(bassLow.filter)
   const bassLowTremolo = new Tone.Tremolo(bassLow.tremolo).start()
   const bassLowStereoWidener = new Tone.StereoWidener(bassLow.stereoWidener)
   const bassLowChannel = new Tone.Channel(bassLow.channel).toDestination()
-  bassLowSynth.chain(bassLowTremolo, bassLowStereoWidener, bassLowChannel)
+
+  bassLowSynth.chain(
+    bassLowDistortion,
+    bassLowFilter,
+    bassLowTremolo,
+    bassLowStereoWidener,
+    bassLowChannel
+  )
+
   updateEffectsStoreItem('bassLowSynth', bassLowSynth)
   updateEffectsStoreItem('bassLowTremolo', bassLowTremolo)
   updateEffectsStoreItem('bassLowStereoWidener', bassLowStereoWidener)
@@ -334,6 +354,7 @@ function nextMeasure() {
 function init() {
   initWebAudio()
 
+  initMaster()
   initDrumsStack()
   initBassLow()
   initBassMid()
